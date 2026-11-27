@@ -128,6 +128,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'On Android, scheduled notifications may arrive a few seconds to minutes late due to battery optimization.';
 
   @override
+  String get paginationEmpty => 'Nothing to show yet.';
+
+  @override
+  String get paginationFetchMoreFailed => 'Couldn\'t load more.';
+
+  @override
   String get networkOffline => 'You\'re offline.';
 
   @override

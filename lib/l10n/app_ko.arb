@@ -51,6 +51,9 @@
   "notificationCancelledAll": "모든 알림을 취소했어요.",
   "notificationAndroidDelayNote": "Android 는 배터리 최적화를 위해 예약 알림이 수 초~수 분 늦게 올 수 있어요.",
 
+  "paginationEmpty": "표시할 항목이 없어요.",
+  "paginationFetchMoreFailed": "더 불러오지 못했어요.",
+
   "networkOffline": "인터넷 연결이 끊겼어요.",
 
   "errorNetwork": "인터넷 연결을 확인해 주세요.",

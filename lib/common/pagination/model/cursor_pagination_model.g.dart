@@ -1,0 +1,22 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'cursor_pagination_model.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+CursorPagination<T> _$CursorPaginationFromJson<T>(
+  Map<String, dynamic> json,
+  T Function(Object? json) fromJsonT,
+) => CursorPagination<T>(
+  meta: CursorPaginationMeta.fromJson(json['meta'] as Map<String, dynamic>),
+  data: (json['data'] as List<dynamic>).map(fromJsonT).toList(),
+);
+
+CursorPaginationMeta _$CursorPaginationMetaFromJson(
+  Map<String, dynamic> json,
+) => CursorPaginationMeta(
+  hasMore: json['hasMore'] as bool,
+  count: (json['count'] as num?)?.toInt(),
+);

@@ -66,6 +66,49 @@ Text(AppException.from(error).message(context.l10n));
 
 - 네트워크 끊김 : `connectivity_plus` 로 감지해 `OfflineBanner` 가 상단에 표시됩니다. (Wi-Fi 는 연결됐지만 인터넷이 안 되는 경우는 API 실패 시 `NetworkException` 으로 처리)
 
+## 페이지네이션 (커서 기반 무한스크롤)
+
+마지막 아이템의 id 를 커서(`after`)로 다음 페이지를 요청합니다.
+
+```
+서버 응답 형식 : { "meta": { "hasMore": true, "count": 20 }, "data": [ ... ] }
+요청 파라미터  : ?after=마지막id&count=20   (첫 페이지는 after 없음)
+```
+
+새 목록을 만드는 순서
+
+1. 모델에 `implements IModelWithId` (id 를 커서로 사용)
+2. Repository 가 `IBasePaginationRepository<T>` 구현 (서버 형식이 같으면 Retrofit 에서 바로 `CursorPagination<T>` 반환)
+3. `PaginationNotifier<T>` 상속 + `NotifierProvider` 생성
+4. 화면에서 `PaginationListView<T>(provider: ..., itemBuilder: ...)`
+
+```dart
+class PostPaginationNotifier extends PaginationNotifier<PostModel> {
+  @override
+  IBasePaginationRepository<PostModel> get repository => ref.read(postRepositoryProvider);
+}
+
+final postPaginationProvider =
+    NotifierProvider<PostPaginationNotifier, CursorPaginationBase>(PostPaginationNotifier.new);
+
+PaginationListView<PostModel>(
+  provider: postPaginationProvider,
+  separatorBuilder: (_, _) => const Divider(height: 1),
+  itemBuilder: (context, index, post) => ListTile(title: Text(post.title)),
+);
+```
+
+| 상태 | 화면 |
+|------|------|
+| `CursorPaginationLoading` | 가운데 로딩 |
+| `CursorPaginationError` | 에러 문구 + 다시 시도 |
+| `CursorPagination` | 목록 (빈 목록이면 빈 화면 문구), 당겨서 새로고침 |
+| `CursorPaginationFetchingMore` | 목록 + 하단 로딩 |
+| `CursorPaginationFetchMoreError` | 목록 + 하단 "다시 시도" (자동 재시도 안 함) |
+
+- 다음 페이지를 불러오는 중에는 중복 요청하지 않고, 새로고침 중 늦게 도착한 이전 응답은 버립니다.
+- 예시 : `dio/sample/sample_post_pagination.dart` (jsonplaceholder 응답을 CursorPagination 으로 변환), Lobby 홈 탭
+
 ## 로컬 알림 (flutter_local_notifications)
 
 - `main.dart` 에서 `LocalNotificationService.instance.init()` 으로 초기화합니다. (권한 팝업은 띄우지 않음)
@@ -88,6 +131,7 @@ common/
 ├── layout/             # DefaultLayout, LoaderOverlay (공통 레이아웃)
 ├── network/            # connectivityProvider (네트워크 연결 상태)
 ├── notification/       # 로컬 알림 서비스 + 알림 탭 라우팅
+├── pagination/         # 커서 페이지네이션 (model / repository / provider / view : PaginationListView)
 ├── provider/route/     # go_router, router_guard_provider, app_routes
 ├── storage/            # SecureStorage
 ├── theme/              # 라이트/다크 테마

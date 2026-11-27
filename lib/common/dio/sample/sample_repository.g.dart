@@ -52,6 +52,40 @@ class _SampleRepository implements SampleRepository {
   }
 
   @override
+  Future<List<SamplePostModel>> getPostsPage(int start, int limit) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{
+      r'_start': start,
+      r'_limit': limit,
+    };
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<List<SamplePostModel>>(
+      Options(method: 'GET', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/posts',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<List<dynamic>>(_options);
+    late List<SamplePostModel> _value;
+    try {
+      _value = _result.data!
+          .map(
+            (dynamic i) => SamplePostModel.fromJson(i as Map<String, dynamic>),
+          )
+          .toList();
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
   Future<SamplePostModel> getPost(int id) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};

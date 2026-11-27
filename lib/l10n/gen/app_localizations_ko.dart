@@ -124,6 +124,12 @@ class AppLocalizationsKo extends AppLocalizations {
       'Android 는 배터리 최적화를 위해 예약 알림이 수 초~수 분 늦게 올 수 있어요.';
 
   @override
+  String get paginationEmpty => '표시할 항목이 없어요.';
+
+  @override
+  String get paginationFetchMoreFailed => '더 불러오지 못했어요.';
+
+  @override
   String get networkOffline => '인터넷 연결이 끊겼어요.';
 
   @override

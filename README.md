@@ -16,6 +16,8 @@
 | 환경 분리 | Flavor (dev / staging / prod) | 환경별 앱 이름, 번들 ID, 서버 주소 분리 (한 기기에 동시 설치 가능) |
 | 에러 처리 | AppException + connectivity_plus | 에러 종류별 공통 문구, 네트워크 끊김 배너 |
 | 다국어 | flutter_localizations + intl (ARB) | 한국어 / 영어, `context.l10n.xxx` |
+| 페이지네이션 | PaginationNotifier + PaginationListView | 커서 기반 무한스크롤, 새로고침, 다음 페이지 실패 시 다시 시도 |
+| 아이콘 / 스플래시 | flutter_launcher_icons + flutter_native_splash | 앱 아이콘, Flutter 엔진이 뜨기 전 네이티브 스플래시 |
 
 ## 시작하기
 
@@ -71,6 +73,29 @@ flutter gen-l10n
 - 기기 언어가 한국어 / 영어가 아니면 영어로 표시됩니다.
 - 새 언어 추가 : `app_ja.arb` 처럼 파일을 추가하고, iOS `Info.plist` 의 `CFBundleLocalizations` 에도 언어 코드를 추가합니다.
 
+### 앱 아이콘 / 네이티브 스플래시
+
+원본 이미지는 `asset/app/` 에 있고, 설정은 `flutter_launcher_icons.yaml`, `flutter_native_splash.yaml` 에 있습니다.
+이미지나 색을 바꾼 뒤 아래 명령으로 Android / iOS 파일을 다시 생성합니다.
+
+```bash
+dart run flutter_launcher_icons
+```
+
+```bash
+dart run flutter_native_splash:create
+```
+
+| 파일 | 크기 | 용도 |
+|------|------|------|
+| `app_icon.png` | 1024x1024, 투명 없음 | iOS 아이콘 / Android 기본 아이콘 |
+| `app_icon_foreground.png` | 1024x1024, 투명 배경 | Android Adaptive Icon 전경 (가운데 66% 안에 로고) |
+| `splash_logo.png` | 320x320, 투명 배경 | 네이티브 스플래시 로고 (80dp) |
+| `splash_logo_android12.png` | 1152x1152, 투명 배경 | Android 12+ 스플래시 (가운데 768px 원 안에 로고) |
+
+- 네이티브 스플래시는 Flutter `SplashScreen` 과 같은 배경색(`#146EFF`)과 같은 크기의 로고를 써서 자연스럽게 이어집니다.
+- `flutter_launcher_icons` 0.14.4 는 iOS 아이콘을 생성할 때 `project.pbxproj` 의 `ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS` 를 `AppIcon` 으로 잘못 바꿉니다. 실행 후 `YES` 로 되돌려 주세요.
+
 ### 코드 생성
 
 모델(`@JsonSerializable`)이나 Repository(`@RestApi`)를 수정한 뒤에는 코드를 다시 생성합니다.
@@ -90,6 +115,7 @@ flutter test
 | `test/common/dio/custom_interceptor_test.dart` | 토큰 주입, 동시 401 시 재발급 1회, Refresh 만료 시 로그아웃 |
 | `test/common/route/router_guard_test.dart` | 유저 상태에 따른 Splash / Login / Lobby 화면 전환 |
 | `test/common/error/app_exception_test.dart` | DioException → AppException 변환, 화면 문구 선택 |
+| `test/common/pagination/pagination_test.dart` | 커서로 다음 페이지 이어 붙이기, 중복 요청 방지, 실패 / 새로고침, 무한스크롤 위젯 |
 
 ## 폴더 구조
 
@@ -133,4 +159,6 @@ view_component/   # 해당 도메인 전용 UI 컴포넌트
 - [ ] `lib/common/error/app_exception.dart` 의 서버 에러 메세지 파싱(`_parseServerMessage`)을 서버 스펙에 맞게 수정
 - [ ] `lib/common/dio/dio.dart` 의 토큰 재발급 경로(`refreshPath`)와 응답 파싱을 서버 스펙에 맞게 수정
 - [ ] `lib/user/provider/user_me_provider.dart` 의 자동 로그인(`getMe`), 소셜 로그인 TODO 채우기
+- [ ] `lib/common/pagination/` 의 응답 형식(`CursorPagination`)과 파라미터 이름(`PaginationParams`)을 서버 스펙에 맞게 수정
+- [ ] `asset/app/` 의 아이콘 / 스플래시 이미지를 교체하고 생성 명령 실행
 - [ ] 사용하지 않는 샘플 정리 (`common/dio/sample/`, 알림 테스트 화면)

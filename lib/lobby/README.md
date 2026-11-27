@@ -7,7 +7,7 @@ BottomNavigationBar 를 통해 탭을 전환하며, `IndexedStack` 으로 각 �
 
 | 탭 인덱스 | 화면 | 역할 |
 |----------|------|------|
-| 0 | HomeTab | 샘플 API 목록 (Dio + Retrofit 동작 확인) |
+| 0 | HomeTab | 샘플 게시글 무한스크롤 (공통 페이지네이션 PaginationListView 예시, 20개씩) |
 | 1 | SearchTab | 검색 화면 예시 |
 | 2 | MyPageTab | 유저 정보 + 로그아웃 |
 

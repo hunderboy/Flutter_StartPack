@@ -2,7 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:flutter_start_pack/common/dio/sample/sample_repository.dart';
+import 'package:flutter_start_pack/common/dio/sample/sample_post_model.dart';
+import 'package:flutter_start_pack/common/dio/sample/sample_post_pagination.dart';
+import 'package:flutter_start_pack/common/pagination/model/cursor_pagination_model.dart';
+import 'package:flutter_start_pack/common/pagination/model/pagination_params.dart';
+import 'package:flutter_start_pack/common/pagination/repository/base_pagination_repository.dart';
 import 'package:flutter_start_pack/common/notification/notification_tap_handler.dart';
 import 'package:flutter_start_pack/common/view/splash_screen.dart';
 import 'package:flutter_start_pack/lobby/lobby_screen.dart';
@@ -19,6 +23,13 @@ class FakeUserMeNotifier extends UserMeStateNotifier {
   Future<void> getMe() async {}
 
   void setUser(UserModelBase? user) => state = user;
+}
+
+/// Lobby 홈 탭이 실제 API 를 호출하지 않도록 빈 목록을 돌려주는 Repository
+class _EmptyPostRepository implements IBasePaginationRepository<SamplePostModel> {
+  @override
+  Future<CursorPagination<SamplePostModel>> paginate({PaginationParams params = const PaginationParams()}) async =>
+      CursorPagination(meta: CursorPaginationMeta(hasMore: false), data: []);
 }
 
 final _dummyUser = UserModel(
@@ -42,7 +53,7 @@ void main() {
         overrides: [
           userMeProvider.overrideWith((ref) => userMe),
           notificationTapHandlerProvider.overrideWith((ref) {}),
-          samplePostsProvider.overrideWith((ref) async => []),
+          samplePostPaginationRepositoryProvider.overrideWithValue(_EmptyPostRepository()),
         ],
         child: const App(),
       ),

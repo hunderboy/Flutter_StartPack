@@ -46,6 +46,9 @@
   "notificationCancelledAll": "All notifications cancelled.",
   "notificationAndroidDelayNote": "On Android, scheduled notifications may arrive a few seconds to minutes late due to battery optimization.",
 
+  "paginationEmpty": "Nothing to show yet.",
+  "paginationFetchMoreFailed": "Couldn't load more.",
+
   "networkOffline": "You're offline.",
 
   "errorNetwork": "Please check your internet connection.",

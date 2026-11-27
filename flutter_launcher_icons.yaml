@@ -1,0 +1,12 @@
+# 앱 아이콘 생성 : dart run flutter_launcher_icons
+# 원본 이미지를 바꾼 뒤 다시 실행하면 Android / iOS 아이콘이 모두 교체된다.
+flutter_launcher_icons:
+  image_path: "asset/app/app_icon.png"          # 1024x1024, 투명 배경 없이
+  android: true                                  # ic_launcher 덮어쓰기
+  ios: true
+  remove_alpha_ios: true                         # App Store 는 투명 아이콘을 거절한다
+  min_sdk_android: 21
+
+  # Android 8.0+ Adaptive Icon (기기마다 원 / 둥근 사각형 등으로 잘림)
+  adaptive_icon_background: "#146EFF"            # AppColor.Primary
+  adaptive_icon_foreground: "asset/app/app_icon_foreground.png"  # 가운데 66% 안에 로고를 둔다

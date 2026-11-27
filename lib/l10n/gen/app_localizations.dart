@@ -320,6 +320,18 @@ abstract class AppLocalizations {
   /// **'Android 는 배터리 최적화를 위해 예약 알림이 수 초~수 분 늦게 올 수 있어요.'**
   String get notificationAndroidDelayNote;
 
+  /// No description provided for @paginationEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'표시할 항목이 없어요.'**
+  String get paginationEmpty;
+
+  /// No description provided for @paginationFetchMoreFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'더 불러오지 못했어요.'**
+  String get paginationFetchMoreFailed;
+
   /// No description provided for @networkOffline.
   ///
   /// In ko, this message translates to:
