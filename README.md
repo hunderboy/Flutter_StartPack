@@ -13,6 +13,9 @@
 | 로그인 | (Fake) | 구글 / 애플 / 카카오 / 네이버 버튼과 흐름 (실제 SDK 연동은 TODO) |
 | 테마 | Material 3 + ThemeExtension | 라이트 / 다크 / 시스템 전환, `context.colors.xxx` |
 | 알림 | flutter_local_notifications | 즉시 / 예약 알림, 알림 탭 시 payload 경로로 이동 |
+| 환경 분리 | Flavor (dev / staging / prod) | 환경별 앱 이름, 번들 ID, 서버 주소 분리 (한 기기에 동시 설치 가능) |
+| 에러 처리 | AppException + connectivity_plus | 에러 종류별 공통 문구, 네트워크 끊김 배너 |
+| 다국어 | flutter_localizations + intl (ARB) | 한국어 / 영어, `context.l10n.xxx` |
 
 ## 시작하기
 
@@ -24,11 +27,49 @@ flutter pub get
 flutter run
 ```
 
-서버 주소는 빌드할 때 주입합니다. (기본값 : `lib/common/const/data.dart` 의 `serverIP`)
+`--flavor` 없이 실행하면 `dev` 로 실행됩니다. (`pubspec.yaml` 의 `default-flavor`)
+
+### 환경 분리 (Flavor)
+
+| Flavor | 앱 이름 | Android applicationId | iOS Bundle ID | 서버 |
+|--------|---------|----------------------|---------------|------|
+| dev | Start Pack Dev | `com.example.flutter_start_pack.dev` | `com.example.flutterStartPack.dev` | `https://dev-api.example.com` |
+| staging | Start Pack Stg | `com.example.flutter_start_pack.staging` | `com.example.flutterStartPack.staging` | `https://staging-api.example.com` |
+| prod | Flutter Start Pack | `com.example.flutter_start_pack` | `com.example.flutterStartPack` | `https://api.example.com` |
 
 ```bash
-flutter run --dart-define=SERVER_URL=https://api.example.com
+flutter run --flavor staging
 ```
+
+```bash
+flutter build appbundle --flavor prod
+```
+
+```bash
+flutter build ipa --flavor prod
+```
+
+- 서버 주소는 `lib/common/const/env.dart` 에서 Flavor 별로 관리합니다. 코드에서는 `Env.flavor`, `Env.serverUrl`, `Env.isProd` 로 사용합니다.
+- 로컬 서버처럼 잠깐 다른 주소를 쓰려면 `--dart-define=SERVER_URL=http://10.0.2.2:3000` 으로 덮어씁니다.
+- dev / staging 은 화면 우측 상단에 `DEV` / `STAGING` 리본이 표시됩니다. (prod 는 숨김)
+- 네이티브 설정
+  - Android : `android/app/build.gradle.kts` 의 `productFlavors` (앱 이름은 `resValue("string", "app_name", ...)`)
+  - iOS : Xcode scheme `dev` / `staging` / `prod`, Build Configuration `Debug-dev` 등 9개, `ios/Flutter/{Configuration}.xcconfig`
+    - 앱 이름 / 번들 ID : Runner 타겟 Build Settings 의 `APP_DISPLAY_NAME`, `PRODUCT_BUNDLE_IDENTIFIER`
+    - Podfile 의 `project 'Runner', {...}` 에 Configuration 이 모두 등록되어 있어야 합니다.
+- Xcode 에서 직접 실행할 때도 `Runner` 대신 `dev` / `staging` / `prod` scheme 을 선택합니다.
+
+### 다국어 (i18n)
+
+- 문자열은 `lib/l10n/app_ko.arb`(기준) 와 `lib/l10n/app_en.arb` 에 추가하고, 화면에서는 `context.l10n.키이름` 으로 사용합니다.
+- ARB 를 수정하면 `flutter run` / `flutter pub get` 시 `lib/l10n/gen/` 이 자동 생성됩니다. 바로 생성하려면 아래 명령을 실행합니다.
+
+```bash
+flutter gen-l10n
+```
+
+- 기기 언어가 한국어 / 영어가 아니면 영어로 표시됩니다.
+- 새 언어 추가 : `app_ja.arb` 처럼 파일을 추가하고, iOS `Info.plist` 의 `CFBundleLocalizations` 에도 언어 코드를 추가합니다.
 
 ### 코드 생성
 
@@ -48,6 +89,7 @@ flutter test
 |--------|-----------|
 | `test/common/dio/custom_interceptor_test.dart` | 토큰 주입, 동시 401 시 재발급 1회, Refresh 만료 시 로그아웃 |
 | `test/common/route/router_guard_test.dart` | 유저 상태에 따른 Splash / Login / Lobby 화면 전환 |
+| `test/common/error/app_exception_test.dart` | DioException → AppException 변환, 화면 문구 선택 |
 
 ## 폴더 구조
 
@@ -58,7 +100,8 @@ lib/
 ├── main.dart     # 앱 진입점 (세로 고정, 알림 초기화, ProviderScope)
 ├── common/       # 공통 : 상수, dio, 라우팅, 테마, 알림, 공통 UI   → lib/common/README.md
 ├── user/         # 소셜 로그인, 로그인 상태(userMeProvider)          → lib/user/README.md
-└── lobby/        # 로그인 후 메인 화면 (탭 : 홈 / 검색 / 마이)       → lib/lobby/README.md
+├── lobby/        # 로그인 후 메인 화면 (탭 : 홈 / 검색 / 마이)       → lib/lobby/README.md
+└── l10n/         # 다국어 ARB 파일 + 생성 코드(gen/)
 ```
 
 각 도메인 폴더 안은 아래 규칙을 따릅니다.
@@ -85,8 +128,9 @@ view_component/   # 해당 도메인 전용 UI 컴포넌트
 ## 새 프로젝트로 가져갈 때 할 일
 
 - [ ] `pubspec.yaml` 의 `name`, `description` 변경 (import 경로 `package:flutter_start_pack/` 일괄 변경)
-- [ ] Android `applicationId` / iOS Bundle Identifier, 앱 이름 변경
-- [ ] `lib/common/const/data.dart` 의 `serverIP` 기본값 변경
+- [ ] Android `applicationId` / iOS Bundle Identifier, Flavor 별 앱 이름 변경 (위 "환경 분리" 참고)
+- [ ] `lib/common/const/env.dart` 의 Flavor 별 서버 주소 변경
+- [ ] `lib/common/error/app_exception.dart` 의 서버 에러 메세지 파싱(`_parseServerMessage`)을 서버 스펙에 맞게 수정
 - [ ] `lib/common/dio/dio.dart` 의 토큰 재발급 경로(`refreshPath`)와 응답 파싱을 서버 스펙에 맞게 수정
 - [ ] `lib/user/provider/user_me_provider.dart` 의 자동 로그인(`getMe`), 소셜 로그인 TODO 채우기
 - [ ] 사용하지 않는 샘플 정리 (`common/dio/sample/`, 알림 테스트 화면)

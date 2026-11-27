@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flutter_start_pack/common/dio/sample/sample_repository.dart';
+import 'package:flutter_start_pack/common/error/app_exception.dart';
 import 'package:flutter_start_pack/common/layout/default_layout.dart';
 import 'package:flutter_start_pack/common/theme/app_colors.dart';
+import 'package:flutter_start_pack/l10n/l10n.dart';
 
 /// 홈 탭
 /// Dio + Retrofit + JsonSerializable 동작 확인용으로 샘플 API 목록을 보여준다.
@@ -15,7 +17,7 @@ class HomeTab extends ConsumerWidget {
     final posts = ref.watch(samplePostsProvider);
 
     return DefaultLayout(
-      title: '홈',
+      title: context.l10n.tabHome,
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(samplePostsProvider.future),
         child: posts.when(
@@ -25,11 +27,19 @@ class HomeTab extends ConsumerWidget {
               const SizedBox(height: 120),
               Icon(Icons.wifi_off_rounded, size: 48, color: context.colors.iconSubtle),
               const SizedBox(height: 12),
-              const Center(child: Text('데이터를 불러오지 못했습니다.')),
+              Center(child: Text(context.l10n.homeLoadFailed)),
+              const SizedBox(height: 4),
+              // 에러 종류별 공통 문구 (네트워크 끊김 / 시간 초과 / 서버 오류 ...)
+              Center(
+                child: Text(
+                  AppException.from(error).message(context.l10n),
+                  style: TextStyle(fontSize: 13, color: context.colors.textTertiary),
+                ),
+              ),
               Center(
                 child: TextButton(
                   onPressed: () => ref.invalidate(samplePostsProvider),
-                  child: const Text('다시 시도'),
+                  child: Text(context.l10n.commonRetry),
                 ),
               ),
             ],

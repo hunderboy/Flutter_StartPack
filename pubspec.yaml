@@ -27,6 +27,14 @@ dependencies:
   # 코드 자동 생성 패키지 (JsonSerializable)
   json_annotation: ^4.12.0
 
+  # 다국어 (ARB : lib/l10n/*.arb → flutter gen-l10n)
+  flutter_localizations:
+    sdk: flutter
+  intl: any   # flutter_localizations 가 버전을 고정하므로 any 로 둔다
+
+  # 네트워크 연결 상태 감지
+  connectivity_plus: ^7.3.2
+
   # 데이터 저장 패키지
   flutter_secure_storage: ^11.2.0
 
@@ -55,6 +63,10 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  generate: true   # 다국어 코드 자동 생성 (l10n.yaml)
+
+  # --flavor 없이 flutter run 하면 dev 로 실행 (dev / staging / prod)
+  default-flavor: dev
 
   assets:
     - asset/svg/logo/

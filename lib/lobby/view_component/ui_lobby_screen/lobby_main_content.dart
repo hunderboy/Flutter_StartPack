@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_start_pack/lobby/view/home_tab.dart';
 import 'package:flutter_start_pack/lobby/view/my_page_tab.dart';
 import 'package:flutter_start_pack/lobby/view/search_tab.dart';
+import 'package:flutter_start_pack/l10n/l10n.dart';
 
 /// Lobby 화면의 본문 + BottomNavigationBar
 /// IndexedStack 을 사용하여 탭 전환 시에도 각 탭의 상태(스크롤 위치 등)를 유지한다.
@@ -17,10 +18,11 @@ class LobbyMainContent extends StatelessWidget {
   });
 
   /// 탭 구성 : 탭을 추가/삭제할 때 이 목록만 수정하면 된다.
-  static const List<_LobbyTab> _tabs = [
-    _LobbyTab(label: '홈', icon: Icons.home_outlined, activeIcon: Icons.home_rounded, page: HomeTab()),
-    _LobbyTab(label: '검색', icon: Icons.search_outlined, activeIcon: Icons.search_rounded, page: SearchTab()),
-    _LobbyTab(label: '마이', icon: Icons.person_outline_rounded, activeIcon: Icons.person_rounded, page: MyPageTab()),
+  /// (탭 이름은 다국어 처리를 위해 context 를 받아 만든다)
+  static final List<_LobbyTab> _tabs = [
+    _LobbyTab(label: (l10n) => l10n.tabHome, icon: Icons.home_outlined, activeIcon: Icons.home_rounded, page: const HomeTab()),
+    _LobbyTab(label: (l10n) => l10n.tabSearch, icon: Icons.search_outlined, activeIcon: Icons.search_rounded, page: const SearchTab()),
+    _LobbyTab(label: (l10n) => l10n.tabMy, icon: Icons.person_outline_rounded, activeIcon: Icons.person_rounded, page: const MyPageTab()),
   ];
 
   @override
@@ -41,7 +43,7 @@ class LobbyMainContent extends StatelessWidget {
             .map((tab) => BottomNavigationBarItem(
                   icon: Icon(tab.icon),
                   activeIcon: Icon(tab.activeIcon),
-                  label: tab.label,
+                  label: tab.label(context.l10n),
                 ))
             .toList(),
       ),
@@ -50,7 +52,7 @@ class LobbyMainContent extends StatelessWidget {
 }
 
 class _LobbyTab {
-  final String label;
+  final String Function(AppLocalizations l10n) label;
   final IconData icon;
   final IconData activeIcon;
   final Widget page;

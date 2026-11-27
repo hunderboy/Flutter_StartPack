@@ -9,6 +9,7 @@ import 'package:flutter_start_pack/common/view_component/toast/custom_snack_bar.
 import 'package:flutter_start_pack/user/model/user_model.dart';
 import 'package:flutter_start_pack/user/provider/user_me_provider.dart';
 import 'package:flutter_start_pack/user/view_component/ui_social_login_screen/social_login_button.dart';
+import 'package:flutter_start_pack/l10n/l10n.dart';
 
 /// 소셜 로그인 화면 (구글 / 애플 / 카카오 / 네이버)
 /// 로그인 성공 시 userMeProvider 상태가 UserModel 로 변경되고,
@@ -22,11 +23,12 @@ class SocialLoginScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(userMeProvider);
     final notifier = ref.read(userMeProvider.notifier);
+    final l10n = context.l10n;
 
     /// 로그인 실패 시 SnackBar 표시
     ref.listen<UserModelBase?>(userMeProvider, (previous, next) {
       if (next is UserModelError) {
-        showCustomSnackBar(context, '로그인에 실패했습니다.', SnackBarType.negative);
+        showCustomSnackBar(context, l10n.loginFailed, SnackBarType.negative);
       }
     });
 
@@ -34,7 +36,7 @@ class SocialLoginScreen extends ConsumerWidget {
     Future<void> notReady(String name, Future<bool> Function() login) async {
       final success = await login();
       if (!success && context.mounted) {
-        showCustomSnackBar(context, '$name 로그인은 준비 중입니다.');
+        showCustomSnackBar(context, l10n.loginNotReady(name));
       }
     }
 
@@ -73,7 +75,7 @@ class SocialLoginScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      '소셜 계정으로 간편하게 시작하세요.',
+                      l10n.loginSubtitle,
                       style: TextStyle(fontSize: 14, color: colors.textSecondary),
                     ),
                   ],
@@ -86,7 +88,7 @@ class SocialLoginScreen extends ConsumerWidget {
               /// 구글
               SocialLoginButton(
                 key: const Key('google_login_button'),
-                text: 'Google로 시작하기',
+                text: l10n.loginWithGoogle,
                 logoAssetPath: 'asset/svg/logo/logo_google.svg',
                 backgroundColor: AppColor.Google_White,
                 textColor: AppColor.Grey_100,
@@ -97,33 +99,33 @@ class SocialLoginScreen extends ConsumerWidget {
               /// 애플 : 다크 테마에서는 검은 배경과 구분되도록 테두리 추가
               SocialLoginButton(
                 key: const Key('apple_login_button'),
-                text: 'Apple로 시작하기',
+                text: l10n.loginWithApple,
                 logoAssetPath: 'asset/svg/logo/logo_apple.svg',
                 backgroundColor: AppColor.Apple_Black,
                 textColor: Colors.white,
                 logoColor: Colors.white,
                 borderColor: context.isDarkMode ? AppColor.Grey_80 : null,
-                onPressed: () => notReady('Apple', notifier.appleLogin),
+                onPressed: () => notReady(l10n.loginProviderApple, notifier.appleLogin),
               ),
 
               /// 카카오
               SocialLoginButton(
                 key: const Key('kakao_login_button'),
-                text: '카카오로 시작하기',
+                text: l10n.loginWithKakao,
                 logoAssetPath: 'asset/svg/logo/logo_kakao.svg',
                 backgroundColor: AppColor.Kakao_Yellow,
                 textColor: AppColor.Grey_100,
-                onPressed: () => notReady('카카오', notifier.kakaoLogin),
+                onPressed: () => notReady(l10n.loginProviderKakao, notifier.kakaoLogin),
               ),
 
               /// 네이버
               SocialLoginButton(
                 key: const Key('naver_login_button'),
-                text: '네이버로 시작하기',
+                text: l10n.loginWithNaver,
                 logoAssetPath: 'asset/svg/logo/logo_naver.svg',
                 backgroundColor: AppColor.Naver_Green,
                 textColor: Colors.white,
-                onPressed: () => notReady('네이버', notifier.naverLogin),
+                onPressed: () => notReady(l10n.loginProviderNaver, notifier.naverLogin),
               ),
 
               const SizedBox(height: 24),

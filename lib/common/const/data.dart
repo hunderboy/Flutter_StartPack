@@ -1,6 +1,8 @@
 // ignore_for_file: constant_identifier_names
 import 'dart:io';
 
+import 'package:flutter_start_pack/common/const/env.dart';
+
 /// Secure Storage Key
 const ACCESS_TOKEN_KEY = 'ACCESS_TOKEN';
 const REFRESH_TOKEN_KEY = 'REFRESH_TOKEN';
@@ -13,13 +15,10 @@ const simulatorIp = '127.0.0.1:3000'; // iOS Simulator
 /// 현재 내 ip 주소 (로컬 서버 돌릴 때 사용)
 final ip = Platform.isIOS ? simulatorIp : emulatorIp;
 
-/// 서버 주소
-/// 기본 빌드      : flutter run
-/// 서버 주소 주입 : flutter run --dart-define=SERVER_URL=https://api.example.com
-const serverIP = String.fromEnvironment(
-  'SERVER_URL',
-  defaultValue: 'https://api.example.com', // TODO: 실제 서버 주소로 변경
-);
+/// 서버 주소 (Flavor 별 주소는 env.dart 에서 관리)
+///   flutter run --flavor staging
+///   flutter run --dart-define=SERVER_URL=http://10.0.2.2:3000   (로컬 서버로 덮어쓰기)
+final serverIP = Env.serverUrl;
 
 /// 샘플 API 주소 (Retrofit 동작 확인용 Fake REST API)
 const sampleServerIP = 'https://jsonplaceholder.typicode.com';

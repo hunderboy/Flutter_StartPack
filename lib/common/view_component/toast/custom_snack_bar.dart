@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'package:flutter_start_pack/common/const/colors.dart';
+import 'package:flutter_start_pack/common/error/app_exception.dart';
 import 'package:flutter_start_pack/common/theme/app_colors.dart';
+import 'package:flutter_start_pack/l10n/l10n.dart';
 
 enum SnackBarType { positive, negative, info }
 
@@ -29,4 +31,17 @@ void showCustomSnackBar(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
+}
+
+/// 에러 SnackBar
+/// 어떤 에러든 AppException 으로 변환해 종류별 공통 문구로 보여준다.
+/// 요청 취소(CancelledException)는 사용자가 의도한 경우가 많으므로 보여주지 않는다.
+///
+///   try { await repository.createPost(body); }
+///   catch (e) { if (context.mounted) showErrorSnackBar(context, e); }
+void showErrorSnackBar(BuildContext context, Object error) {
+  final exception = AppException.from(error);
+  if (exception is CancelledException) return;
+
+  showCustomSnackBar(context, exception.message(context.l10n), SnackBarType.negative);
 }

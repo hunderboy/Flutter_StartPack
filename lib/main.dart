@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:flutter_start_pack/common/const/env.dart';
 import 'package:flutter_start_pack/common/notification/local_notification_service.dart';
 import 'package:flutter_start_pack/common/notification/notification_tap_handler.dart';
 import 'package:flutter_start_pack/common/provider/route/go_router.dart';
 import 'package:flutter_start_pack/common/theme/app_theme.dart';
 import 'package:flutter_start_pack/common/theme/theme_mode_provider.dart';
+import 'package:flutter_start_pack/common/view_component/offline_banner.dart';
+import 'package:flutter_start_pack/l10n/l10n.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized(); // Flutter 엔진과 위젯 바인딩을 먼저 초기화
@@ -49,6 +52,25 @@ class App extends ConsumerWidget {
       darkTheme: AppTheme.dark,
       themeMode: ref.watch(themeModeProvider),
       routerConfig: router,
+
+      /// 모든 화면 공통
+      ///   - 네트워크 끊김 배너
+      ///   - dev / staging 실행 시 우측 상단에 Flavor 표시 (prod 에서는 숨김)
+      builder: (context, child) {
+        final app = OfflineBanner(child: child ?? const SizedBox.shrink());
+        if (Env.isProd) return app;
+
+        return Banner(
+          message: Env.flavor.name.toUpperCase(),
+          location: BannerLocation.topEnd,
+          color: Env.flavor == Flavor.dev ? Colors.green : Colors.orange,
+          child: app,
+        );
+      },
+
+      /// 다국어 : 기기 언어(ko / en)를 따르고, 지원하지 않는 언어면 supportedLocales 의 첫 번째(en)로 표시
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
     );
   }
 }

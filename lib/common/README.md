@@ -16,6 +16,7 @@ Common은 앱 전체에서 공통으로 사용하는 상수, 네트워크, 라�
 | `sampleRepositoryProvider` | Retrofit Repository 예시 |
 | `localNotificationProvider` | 로컬 알림 (즉시 / 예약 / 취소 / 권한 요청) |
 | `notificationTapHandlerProvider` | 알림 탭 시 payload 경로로 화면 이동 (로그인 전이면 로그인 후 이동) |
+| `connectivityProvider` / `isOnlineProvider` | 네트워크 연결 상태 (끊기면 모든 화면 상단에 OfflineBanner 표시) |
 
 ## 라우팅 흐름
 
@@ -37,6 +38,34 @@ UserModel         → /  (Lobby)
 - 새 Repository 는 `dio/sample/sample_repository.dart` 를 복사해서 시작합니다.
 - 모델 / Repository 수정 후 코드 생성 : `dart run build_runner build`
 
+## 에러 처리
+
+- `AppException.from(error)` 로 어떤 에러든 앱 전용 예외로 바꿉니다.
+
+| 예외 | 언제 |
+|------|------|
+| `NetworkException` | 연결 실패, SocketException |
+| `RequestTimeoutException` | 연결 / 응답 시간 초과 |
+| `BadRequestException` | 400, 409, 422 등 (서버 메세지를 우선 표시) |
+| `UnauthorizedException` | 401 (토큰 재발급까지 실패), 저장된 토큰 없음 |
+| `ForbiddenException` / `NotFoundException` | 403 / 404 |
+| `ServerException` | 500 이상 (서버 메세지는 숨기고 공통 문구 표시) |
+| `CancelledException` | 요청 취소 (스낵바 표시 안 함) |
+| `UnknownException` | 그 밖의 에러 |
+
+```dart
+try {
+  await ref.read(sampleRepositoryProvider).createPost(body);
+} catch (e) {
+  if (context.mounted) showErrorSnackBar(context, e); // 종류별 공통 문구로 스낵바
+}
+
+// 문구만 필요할 때 (예 : AsyncValue.error 화면)
+Text(AppException.from(error).message(context.l10n));
+```
+
+- 네트워크 끊김 : `connectivity_plus` 로 감지해 `OfflineBanner` 가 상단에 표시됩니다. (Wi-Fi 는 연결됐지만 인터넷이 안 되는 경우는 API 실패 시 `NetworkException` 으로 처리)
+
 ## 로컬 알림 (flutter_local_notifications)
 
 - `main.dart` 에서 `LocalNotificationService.instance.init()` 으로 초기화합니다. (권한 팝업은 띄우지 않음)
@@ -50,12 +79,14 @@ UserModel         → /  (Lobby)
 
 ```
 common/
-├── const/              # 상수값 (colors, data : 서버주소 / 토큰 key / splash 시간)
+├── const/              # 상수값 (colors, data : 토큰 key / splash 시간, env : Flavor 별 서버 주소)
 ├── dio/                # Dio + Retrofit + JsonSerializable
 │   ├── dio.dart        #   dioProvider, CustomInterceptor
 │   ├── response/       #   ApiResponse (공통 응답 모델)
 │   └── sample/         #   Retrofit Repository / JsonSerializable Model 예시
+├── error/              # AppException (에러 종류별 공통 처리)
 ├── layout/             # DefaultLayout, LoaderOverlay (공통 레이아웃)
+├── network/            # connectivityProvider (네트워크 연결 상태)
 ├── notification/       # 로컬 알림 서비스 + 알림 탭 라우팅
 ├── provider/route/     # go_router, router_guard_provider, app_routes
 ├── storage/            # SecureStorage
@@ -64,5 +95,5 @@ common/
 │   ├── app_theme.dart  #   AppTheme.light / AppTheme.dark
 │   └── theme_mode_provider.dart # 시스템/라이트/다크 전환 + 저장
 ├── view/               # SplashScreen, NotificationTestScreen
-└── view_component/     # 공통 UI 컴포넌트 (SnackBar 등)
+└── view_component/     # 공통 UI 컴포넌트 (SnackBar, showErrorSnackBar, OfflineBanner 등)
 ```

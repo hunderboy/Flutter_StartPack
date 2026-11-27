@@ -5,6 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
 import 'package:flutter_start_pack/common/const/data.dart';
+import 'package:flutter_start_pack/common/error/app_exception.dart';
 import 'package:flutter_start_pack/common/storage/secure_storage.dart';
 import 'package:flutter_start_pack/user/provider/user_me_provider.dart';
 
@@ -91,7 +92,7 @@ class CustomInterceptor extends QueuedInterceptor {
           DioException(
             requestOptions: options,
             type: DioExceptionType.cancel,
-            error: '$headerName 이 없습니다. 다시 로그인해주세요.',
+            error: const UnauthorizedException(), // 저장된 토큰 없음 → 다시 로그인 필요
           ),
         );
       }

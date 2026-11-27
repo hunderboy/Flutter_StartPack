@@ -32,6 +32,30 @@ android {
         versionName = flutter.versionName
     }
 
+    /// Flavor (dev / staging / prod)
+    ///   flutter run --flavor dev
+    /// applicationId 가 달라서 한 기기에 3개 앱을 동시에 설치할 수 있다.
+    /// Firebase 를 쓰면 src/dev, src/staging, src/prod 폴더에 각각 google-services.json 을 둔다.
+    flavorDimensions += "env"
+    productFlavors {
+        create("dev") {
+            dimension = "env"
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            resValue("string", "app_name", "Start Pack Dev")
+        }
+        create("staging") {
+            dimension = "env"
+            applicationIdSuffix = ".staging"
+            versionNameSuffix = "-staging"
+            resValue("string", "app_name", "Start Pack Stg")
+        }
+        create("prod") {
+            dimension = "env"
+            resValue("string", "app_name", "Flutter Start Pack")
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.

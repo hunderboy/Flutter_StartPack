@@ -1,0 +1,59 @@
+{
+  "@@locale": "en",
+
+  "commonRetry": "Retry",
+
+  "tabHome": "Home",
+  "tabSearch": "Search",
+  "tabMy": "My",
+
+  "homeLoadFailed": "Couldn't load data.",
+
+  "searchHint": "Enter a search term",
+  "searchEmpty": "Search results will appear here.",
+
+  "themeTitle": "Theme",
+  "themeChange": "Change theme",
+  "themeSystem": "System",
+  "themeSystemSetting": "System default",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+
+  "myLogout": "Log out",
+
+  "loginSubtitle": "Get started with your social account.",
+  "loginWithGoogle": "Continue with Google",
+  "loginWithApple": "Continue with Apple",
+  "loginWithKakao": "Continue with Kakao",
+  "loginWithNaver": "Continue with Naver",
+  "loginProviderApple": "Apple",
+  "loginProviderKakao": "Kakao",
+  "loginProviderNaver": "Naver",
+  "loginFailed": "Login failed.",
+  "loginNotReady": "{provider} login is coming soon.",
+
+  "notificationTestTitle": "Notification test",
+  "notificationPermissionDenied": "Notifications are turned off. Please allow them in Settings.",
+  "notificationOpenedFromTap": "You opened this screen by tapping a notification.",
+  "notificationSendNow": "Send notification now",
+  "notificationTestPushTitle": "Test notification",
+  "notificationTestPushBody": "Tap to open the notification test screen.",
+  "notificationScheduleIn10s": "Schedule in 10 seconds",
+  "notificationScheduledTitle": "Scheduled notification",
+  "notificationScheduledBody": "This notification was scheduled 10 seconds ago.",
+  "notificationScheduledSnack": "A notification will arrive in 10 seconds. Send the app to the background to see it.",
+  "notificationCancelAll": "Cancel all notifications",
+  "notificationCancelledAll": "All notifications cancelled.",
+  "notificationAndroidDelayNote": "On Android, scheduled notifications may arrive a few seconds to minutes late due to battery optimization.",
+
+  "networkOffline": "You're offline.",
+
+  "errorNetwork": "Please check your internet connection.",
+  "errorTimeout": "The server is taking too long. Please try again later.",
+  "errorBadRequest": "The request couldn't be processed.",
+  "errorUnauthorized": "Your session has expired. Please log in again.",
+  "errorForbidden": "You don't have permission.",
+  "errorNotFound": "The requested item couldn't be found.",
+  "errorServer": "Something went wrong on the server. Please try again later.",
+  "errorUnknown": "An unknown error occurred."
+}
