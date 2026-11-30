@@ -12,6 +12,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get commonRetry => '다시 시도';
 
   @override
+  String get commonCancel => '취소';
+
+  @override
   String get tabHome => '홈';
 
   @override
@@ -148,6 +151,72 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get updateLater => '나중에';
+
+  @override
+  String get permissionCamera => '카메라';
+
+  @override
+  String get permissionPhotos => '사진';
+
+  @override
+  String get permissionMicrophone => '마이크';
+
+  @override
+  String get permissionLocation => '위치';
+
+  @override
+  String get permissionNotification => '알림';
+
+  @override
+  String permissionRationaleTitle(String permission) {
+    return '$permission 권한이 필요해요';
+  }
+
+  @override
+  String permissionSettingsTitle(String permission) {
+    return '$permission 권한이 꺼져 있어요';
+  }
+
+  @override
+  String permissionSettingsMessage(String permission) {
+    return '이 기능을 쓰려면 설정에서 $permission 권한을 허용해 주세요.';
+  }
+
+  @override
+  String get permissionContinue => '계속';
+
+  @override
+  String get permissionOpenSettings => '설정으로 이동';
+
+  @override
+  String get permissionTestTitle => '권한 테스트';
+
+  @override
+  String get permissionTestDescription =>
+      '항목을 누르면 공통 권한 요청 흐름(설명 → OS 팝업 → 설정 안내)이 실행돼요.';
+
+  @override
+  String permissionTestRationale(String permission) {
+    return '권한 요청 흐름을 확인하기 위해 $permission 권한을 요청해요.';
+  }
+
+  @override
+  String get permissionStatusGranted => '허용됨';
+
+  @override
+  String get permissionStatusDenied => '허용 안 됨';
+
+  @override
+  String get permissionStatusPermanentlyDenied => '설정에서 꺼짐';
+
+  @override
+  String get permissionStatusRestricted => '기기에서 제한됨';
+
+  @override
+  String get permissionStatusLimited => '일부 허용';
+
+  @override
+  String get permissionStatusProvisional => '임시 허용';
 
   @override
   String get paginationEmpty => '표시할 항목이 없어요.';

@@ -104,6 +104,12 @@ abstract class AppLocalizations {
   /// **'다시 시도'**
   String get commonRetry;
 
+  /// No description provided for @commonCancel.
+  ///
+  /// In ko, this message translates to:
+  /// **'취소'**
+  String get commonCancel;
+
   /// No description provided for @tabHome.
   ///
   /// In ko, this message translates to:
@@ -361,6 +367,120 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'나중에'**
   String get updateLater;
+
+  /// No description provided for @permissionCamera.
+  ///
+  /// In ko, this message translates to:
+  /// **'카메라'**
+  String get permissionCamera;
+
+  /// No description provided for @permissionPhotos.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진'**
+  String get permissionPhotos;
+
+  /// No description provided for @permissionMicrophone.
+  ///
+  /// In ko, this message translates to:
+  /// **'마이크'**
+  String get permissionMicrophone;
+
+  /// No description provided for @permissionLocation.
+  ///
+  /// In ko, this message translates to:
+  /// **'위치'**
+  String get permissionLocation;
+
+  /// No description provided for @permissionNotification.
+  ///
+  /// In ko, this message translates to:
+  /// **'알림'**
+  String get permissionNotification;
+
+  /// No description provided for @permissionRationaleTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'{permission} 권한이 필요해요'**
+  String permissionRationaleTitle(String permission);
+
+  /// No description provided for @permissionSettingsTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'{permission} 권한이 꺼져 있어요'**
+  String permissionSettingsTitle(String permission);
+
+  /// No description provided for @permissionSettingsMessage.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 기능을 쓰려면 설정에서 {permission} 권한을 허용해 주세요.'**
+  String permissionSettingsMessage(String permission);
+
+  /// No description provided for @permissionContinue.
+  ///
+  /// In ko, this message translates to:
+  /// **'계속'**
+  String get permissionContinue;
+
+  /// No description provided for @permissionOpenSettings.
+  ///
+  /// In ko, this message translates to:
+  /// **'설정으로 이동'**
+  String get permissionOpenSettings;
+
+  /// No description provided for @permissionTestTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'권한 테스트'**
+  String get permissionTestTitle;
+
+  /// No description provided for @permissionTestDescription.
+  ///
+  /// In ko, this message translates to:
+  /// **'항목을 누르면 공통 권한 요청 흐름(설명 → OS 팝업 → 설정 안내)이 실행돼요.'**
+  String get permissionTestDescription;
+
+  /// No description provided for @permissionTestRationale.
+  ///
+  /// In ko, this message translates to:
+  /// **'권한 요청 흐름을 확인하기 위해 {permission} 권한을 요청해요.'**
+  String permissionTestRationale(String permission);
+
+  /// No description provided for @permissionStatusGranted.
+  ///
+  /// In ko, this message translates to:
+  /// **'허용됨'**
+  String get permissionStatusGranted;
+
+  /// No description provided for @permissionStatusDenied.
+  ///
+  /// In ko, this message translates to:
+  /// **'허용 안 됨'**
+  String get permissionStatusDenied;
+
+  /// No description provided for @permissionStatusPermanentlyDenied.
+  ///
+  /// In ko, this message translates to:
+  /// **'설정에서 꺼짐'**
+  String get permissionStatusPermanentlyDenied;
+
+  /// No description provided for @permissionStatusRestricted.
+  ///
+  /// In ko, this message translates to:
+  /// **'기기에서 제한됨'**
+  String get permissionStatusRestricted;
+
+  /// No description provided for @permissionStatusLimited.
+  ///
+  /// In ko, this message translates to:
+  /// **'일부 허용'**
+  String get permissionStatusLimited;
+
+  /// No description provided for @permissionStatusProvisional.
+  ///
+  /// In ko, this message translates to:
+  /// **'임시 허용'**
+  String get permissionStatusProvisional;
 
   /// No description provided for @paginationEmpty.
   ///

@@ -6,6 +6,7 @@ import 'package:flutter_start_pack/common/layout/default_layout.dart';
 import 'package:flutter_start_pack/common/theme/app_colors.dart';
 import 'package:flutter_start_pack/common/theme/theme_mode_provider.dart';
 import 'package:flutter_start_pack/common/view/notification_test_screen.dart';
+import 'package:flutter_start_pack/common/view/permission_test_screen.dart';
 import 'package:flutter_start_pack/user/model/user_model.dart';
 import 'package:flutter_start_pack/user/provider/user_me_provider.dart';
 import 'package:flutter_start_pack/l10n/l10n.dart';
@@ -66,6 +67,14 @@ class MyPageTab extends ConsumerWidget {
             title: Text(l10n.notificationTestTitle),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => context.pushNamed(NotificationTestScreen.routeName),
+          ),
+          const Divider(height: 1),
+          ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+            leading: const Icon(Icons.verified_user_outlined),
+            title: Text(l10n.permissionTestTitle),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => context.pushNamed(PermissionTestScreen.routeName),
           ),
           const Divider(height: 1),
           ListTile(

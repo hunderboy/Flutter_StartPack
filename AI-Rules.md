@@ -16,6 +16,7 @@ Flutter Start Pack은 새 Flutter 앱을 시작할 때 매번 만드는 기본 �
 - 로컬 알림(즉시 / 예약, 알림 탭 시 payload 경로로 이동)
 - Flavor(dev / staging / prod) 환경 분리, 앱 아이콘과 네이티브 스플래시
 - 강제 / 권장 업데이트 체크(앱 시작 시 최소 / 최신 버전 비교)
+- 권한 처리(permission_handler + 설명 / 설정 이동 공통 다이얼로그)
 
 ## 개발 명령어
 
@@ -137,6 +138,13 @@ lib/
 - 권장 업데이트 다이얼로그는 `SplashScreen`에서 띄우고, "나중에"를 누른 버전은 SecureStorage(`SKIPPED_UPDATE_VERSION_KEY`)에 저장해 다시 묻지 않습니다.
 - Remote Config로 바꿀 때는 `IAppVersionRepository` 구현체를 만들어 `appVersionRepositoryProvider`만 교체합니다.
 
+### 권한 처리
+- 권한이 필요한 기능 직전에 `lib/common/permission/permission_request.dart`의 `requestAppPermission(context, ref, AppPermission.xxx, rationale: ...)`을 호출합니다. 화면에서 `permission_handler`를 직접 부르지 마세요.
+- 흐름: 허용됨 → true / 아직 안 물어봄 → (설명 다이얼로그) → OS 팝업 / 설정에서 꺼짐 → 설정 이동 다이얼로그, false / 기기 제한 → false. OS 팝업 요청 결과가 permanentlyDenied여도 설정 이동 다이얼로그를 띄웁니다(Android "다시 묻지 않음" 대응).
+- 권한을 추가하거나 지울 때는 `AppPermission`, `AndroidManifest.xml`의 `<uses-permission>`, `Info.plist`의 `NS...UsageDescription`, `ios/Podfile`의 `PERMISSION_XXX=1`을 함께 맞춥니다. 하나라도 빠지면 iOS에서 항상 거부되거나 앱이 종료됩니다.
+- `permission_handler`는 12.x로 고정했습니다. 13.x는 AGP 9 / compileSdk 37이 필요해서 지금 프로젝트(AGP 8.11)에서 Android 빌드가 실패합니다. 요청 없이 올리지 마세요.
+- 테스트에서는 `permissionServiceProvider`를 가짜 `PermissionService`로 바꿉니다. 확인용 화면은 마이 탭 → 권한 테스트(`PermissionTestScreen`)입니다.
+
 ### 로컬 알림
 - `lib/common/notification/local_notification_service.dart`(`LocalNotificationService.instance`, `localNotificationProvider`). `main.dart`에서 `init()`만 하고 권한 팝업은 띄우지 않습니다. 알림을 보내기 전에 `requestPermission()`을 호출합니다.
 - `payload`에 GoRouter 경로(`'/...'`)를 넣으면 `notificationTapHandlerProvider`가 알림 탭 시 해당 화면으로 이동합니다(로그인 전이면 로그인 후 이동).
@@ -160,6 +168,7 @@ ARB 파일을 수정하면 `flutter gen-l10n`으로 `lib/l10n/gen/`을 갱신합
 - `user_me_provider.dart`의 자동 로그인(`getMe`)과 소셜 로그인 SDK 연동
 - `main.dart`의 소셜 로그인 SDK / Firebase 초기화
 - `app_version_repository.dart`의 버전 API 경로와 응답 형식, `data.dart`의 `appStoreId`
+- 쓰지 않는 권한 삭제와 `Info.plist`의 권한 사용 이유 문구(현재 예시 문구)
 
 ### 테스트
 - `test/common/dio/custom_interceptor_test.dart`: 토큰 주입, 동시 401 시 재발급 1회, Refresh 만료 시 로그아웃
@@ -167,6 +176,7 @@ ARB 파일을 수정하면 `flutter gen-l10n`으로 `lib/l10n/gen/`을 갱신합
 - `test/common/error/app_exception_test.dart`: DioException → AppException 변환, 화면 문구 선택
 - `test/common/pagination/pagination_test.dart`: 커서로 다음 페이지 이어 붙이기, 중복 요청 방지, 실패 / 새로고침, 무한스크롤 위젯
 - `test/common/app_update/`: 버전 비교, 강제 / 권장 / 없음 판단, "나중에" 저장, 확인 실패 시 진행
+- `test/common/permission/permission_request_test.dart`: 권한 상태별 흐름(설명 다이얼로그, OS 요청, 설정 이동, 취소)
 - 프로바이더는 `ProviderContainer`/`ProviderScope`의 `overrides`(`overrideWith`, `overrideWithValue`)로 가짜 객체를 넣어 테스트합니다. 목 라이브러리는 쓰지 않습니다.
 - `context.colors`, `context.l10n`을 쓰는 위젯을 테스트할 때는 `MaterialApp`에 `theme: AppTheme.light`와 `localizationsDelegates`를 넣어야 합니다.
 - 변경 후에는 `flutter analyze`(이슈 0개 유지)와 `flutter test`를 실행해 확인합니다.

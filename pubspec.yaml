@@ -45,6 +45,7 @@ dependencies:
   flutter_timezone: ^5.1.1
   package_info_plus: ^10.2.2
   url_launcher: ^6.3.3
+  permission_handler: ^12.0.1   # 13.x 는 AGP 9 / compileSdk 37 이 필요해서 고정 (README 참고)
 
   # TODO: 소셜 로그인 실제 연동 시 추가 (각 SDK 별 네이티브 설정 필요)
   # google_sign_in:

@@ -12,6 +12,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonRetry => 'Retry';
 
   @override
+  String get commonCancel => 'Cancel';
+
+  @override
   String get tabHome => 'Home';
 
   @override
@@ -152,6 +155,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateLater => 'Later';
+
+  @override
+  String get permissionCamera => 'Camera';
+
+  @override
+  String get permissionPhotos => 'Photos';
+
+  @override
+  String get permissionMicrophone => 'Microphone';
+
+  @override
+  String get permissionLocation => 'Location';
+
+  @override
+  String get permissionNotification => 'Notifications';
+
+  @override
+  String permissionRationaleTitle(String permission) {
+    return '$permission permission needed';
+  }
+
+  @override
+  String permissionSettingsTitle(String permission) {
+    return '$permission permission is off';
+  }
+
+  @override
+  String permissionSettingsMessage(String permission) {
+    return 'To use this feature, allow $permission permission in Settings.';
+  }
+
+  @override
+  String get permissionContinue => 'Continue';
+
+  @override
+  String get permissionOpenSettings => 'Open Settings';
+
+  @override
+  String get permissionTestTitle => 'Permission test';
+
+  @override
+  String get permissionTestDescription =>
+      'Tap an item to run the common permission flow (explanation → system prompt → settings guide).';
+
+  @override
+  String permissionTestRationale(String permission) {
+    return 'Requesting $permission permission to check the permission flow.';
+  }
+
+  @override
+  String get permissionStatusGranted => 'Allowed';
+
+  @override
+  String get permissionStatusDenied => 'Not allowed';
+
+  @override
+  String get permissionStatusPermanentlyDenied => 'Off in Settings';
+
+  @override
+  String get permissionStatusRestricted => 'Restricted on device';
+
+  @override
+  String get permissionStatusLimited => 'Limited';
+
+  @override
+  String get permissionStatusProvisional => 'Provisional';
 
   @override
   String get paginationEmpty => 'Nothing to show yet.';

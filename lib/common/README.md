@@ -17,6 +17,7 @@ Common은 앱 전체에서 공통으로 사용하는 상수, 네트워크, 라�
 | `localNotificationProvider` | 로컬 알림 (즉시 / 예약 / 취소 / 권한 요청) |
 | `notificationTapHandlerProvider` | 알림 탭 시 payload 경로로 화면 이동 (로그인 전이면 로그인 후 이동) |
 | `connectivityProvider` / `isOnlineProvider` | 네트워크 연결 상태 (끊기면 모든 화면 상단에 OfflineBanner 표시) |
+| `permissionServiceProvider` | permission_handler 래퍼 (테스트에서 가짜로 교체) |
 | `appUpdateProvider` | 앱 시작 시 강제 / 권장 업데이트 확인 (RouterGuard 가 결과로 화면 결정) |
 
 ## 라우팅 흐름
@@ -126,6 +127,24 @@ PaginationListView<PostModel>(
 - 버전 정보는 `IAppVersionRepository` 로 가져옵니다. 기본은 서버 API(`GET /app/version?platform=android|ios`)이고, Remote Config 로 바꾸려면 구현체만 교체합니다.
 - 스토어 주소 : 서버의 `storeUrl` → 없으면 Android 는 패키지 이름, iOS 는 `data.dart` 의 `appStoreId` 로 만듭니다.
 
+## 권한 처리 (permission_handler)
+
+```dart
+final granted = await requestAppPermission(context, ref, AppPermission.camera, rationale: '...');
+```
+
+| 권한 상태 | 동작 |
+|-----------|------|
+| granted / limited / provisional | 바로 true |
+| denied (아직 안 물어봄) | rationale 이 있으면 설명 다이얼로그 → OS 팝업 → 결과 |
+| permanentlyDenied (설정에서 꺼짐) | "설정으로 이동" 다이얼로그 → 앱 설정 화면, false |
+| restricted (iOS 자녀 보호 등) | false |
+
+- OS 팝업 요청 결과가 permanentlyDenied 여도 설정 다이얼로그를 띄웁니다. (Android "다시 묻지 않음" 상태는 팝업 없이 거부만 돌아올 수 있음)
+- `permission_handler` 는 12.x 로 고정 (13.x 는 AGP 9 / compileSdk 37 필요)
+- 권한을 추가 / 삭제할 때는 `AppPermission`, `AndroidManifest.xml`, `Info.plist`(사용 이유 문구), `Podfile`(`PERMISSION_XXX=1`) 네 곳을 함께 맞춥니다. Podfile 을 바꾸면 `pod install` 을 다시 실행합니다.
+- 테스트 화면 : 마이 탭 → 권한 테스트
+
 ## 로컬 알림 (flutter_local_notifications)
 
 - `main.dart` 에서 `LocalNotificationService.instance.init()` 으로 초기화합니다. (권한 팝업은 띄우지 않음)
@@ -149,6 +168,7 @@ common/
 ├── layout/             # DefaultLayout, LoaderOverlay (공통 레이아웃)
 ├── network/            # connectivityProvider (네트워크 연결 상태)
 ├── notification/       # 로컬 알림 서비스 + 알림 탭 라우팅
+├── permission/         # 권한 처리 (AppPermission, PermissionService, requestAppPermission)
 ├── pagination/         # 커서 페이지네이션 (model / repository / provider / view : PaginationListView)
 ├── provider/route/     # go_router, router_guard_provider, app_routes
 ├── storage/            # SecureStorage
@@ -156,6 +176,6 @@ common/
 │   ├── app_colors.dart #   의미 기반 컬러 (ThemeExtension) : context.colors.xxx
 │   ├── app_theme.dart  #   AppTheme.light / AppTheme.dark
 │   └── theme_mode_provider.dart # 시스템/라이트/다크 전환 + 저장
-├── view/               # SplashScreen, NotificationTestScreen
+├── view/               # SplashScreen, NotificationTestScreen, PermissionTestScreen
 └── view_component/     # 공통 UI 컴포넌트 (SnackBar, showErrorSnackBar, OfflineBanner 등)
 ```

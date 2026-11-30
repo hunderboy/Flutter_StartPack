@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:flutter_start_pack/common/app_update/view/force_update_screen.dart';
 import 'package:flutter_start_pack/common/view/notification_test_screen.dart';
+import 'package:flutter_start_pack/common/view/permission_test_screen.dart';
 import 'package:flutter_start_pack/common/view/splash_screen.dart';
 import 'package:flutter_start_pack/lobby/lobby_screen.dart';
 import 'package:flutter_start_pack/user/view/social_login_screen.dart';
@@ -23,6 +24,12 @@ List<GoRoute> buildAppRoutes() => [
         path: 'notification-test',
         name: NotificationTestScreen.routeName,
         builder: (_, _) => const NotificationTestScreen(),
+      ),
+      // 권한 처리 테스트
+      GoRoute(
+        path: 'permission-test',
+        name: PermissionTestScreen.routeName,
+        builder: (_, _) => const PermissionTestScreen(),
       ),
       // Lobby 하위 화면 예시
       // GoRoute(

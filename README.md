@@ -19,6 +19,7 @@
 | 페이지네이션 | PaginationNotifier + PaginationListView | 커서 기반 무한스크롤, 새로고침, 다음 페이지 실패 시 다시 시도 |
 | 아이콘 / 스플래시 | flutter_launcher_icons + flutter_native_splash | 앱 아이콘, Flutter 엔진이 뜨기 전 네이티브 스플래시 |
 | 업데이트 체크 | package_info_plus + url_launcher | 앱 시작 시 최소 / 최신 버전과 비교해 강제 / 권장 업데이트 안내 |
+| 권한 처리 | permission_handler | 권한 요청 → 설명 다이얼로그 → OS 팝업 → 설정 이동 안내를 한 함수로 |
 
 ## 시작하기
 
@@ -114,6 +115,37 @@ GET /app/version?platform=ios   →   { "minVersion": "1.2.0", "latestVersion": 
 - 서버가 `storeUrl` 을 주지 않으면 Android 는 패키지 이름으로 플레이스토어 주소를, iOS 는 `lib/common/const/data.dart` 의 `appStoreId` 로 앱스토어 주소를 만듭니다.
 - 지금은 서버(`example.com`)가 없어서 확인이 실패하고 그대로 진행됩니다. 실제 서버를 연결하기 전까지는 이 상태가 정상입니다.
 
+### 권한 처리
+
+권한이 필요한 기능을 쓰기 직전에 `requestAppPermission` 을 호출합니다.
+
+```dart
+final granted = await requestAppPermission(
+  context,
+  ref,
+  AppPermission.camera,
+  rationale: '프로필 사진을 찍으려면 카메라 권한이 필요해요.', // (선택) OS 팝업 전 설명
+);
+if (!granted) return;
+```
+
+```
+허용됨 (granted / limited / provisional) → true
+아직 안 물어봄 (denied)                  → (rationale 이 있으면) 설명 다이얼로그 → OS 권한 팝업
+설정에서 꺼짐 (permanentlyDenied)         → "설정으로 이동" 다이얼로그 → 앱 설정 화면, false
+기기에서 제한 (restricted)               → false
+```
+
+- OS 팝업 요청 결과가 permanentlyDenied 여도 설정 다이얼로그를 띄웁니다. (Android 는 "다시 묻지 않음" 상태여도 팝업 없이 거부만 돌아오는 경우가 있음)
+- 코드는 `lib/common/permission/` 에 있고, 테스트 화면은 마이 탭 → 권한 테스트입니다.
+- `permission_handler` 는 12.x 로 고정했습니다. 13.x(permission_handler_android 14.x)는 AGP 9 와 compileSdk 37 이 필요해서, 이 프로젝트(AGP 8.11)에서는 Android 빌드가 실패합니다. AGP 를 올린 뒤에 버전을 올리세요.
+- 지금은 카메라 / 사진 / 마이크 / 위치 / 알림 5개가 설정되어 있습니다. **쓰지 않는 권한은 세 곳에서 모두 지우세요.** 앱스토어 / 플레이스토어 심사에서 쓰지 않는 권한을 문제 삼을 수 있습니다.
+  - `lib/common/permission/app_permission.dart` 의 `AppPermission`
+  - Android : `android/app/src/main/AndroidManifest.xml` 의 `<uses-permission>`
+  - iOS : `ios/Runner/Info.plist` 의 `NS...UsageDescription` 문구, `ios/Podfile` 의 `PERMISSION_XXX=1`
+- 새 권한을 추가할 때도 위 세 곳을 함께 추가합니다. iOS 는 Podfile 을 고친 뒤 `pod install` 을 다시 실행해야 하고, 사용 이유 문구가 없으면 권한을 요청할 때 앱이 종료됩니다.
+- iOS 사용 이유 문구(`Info.plist`)는 예시 문구라서 앱에 맞게 바꿔야 합니다.
+
 ### 코드 생성
 
 모델(`@JsonSerializable`)이나 Repository(`@RestApi`)를 수정한 뒤에는 코드를 다시 생성합니다.
@@ -135,6 +167,7 @@ flutter test
 | `test/common/error/app_exception_test.dart` | DioException → AppException 변환, 화면 문구 선택 |
 | `test/common/pagination/pagination_test.dart` | 커서로 다음 페이지 이어 붙이기, 중복 요청 방지, 실패 / 새로고침, 무한스크롤 위젯 |
 | `test/common/app_update/` | 버전 비교, 강제 / 권장 / 없음 판단, "나중에" 저장, 확인 실패 시 진행 |
+| `test/common/permission/permission_request_test.dart` | 권한 상태별 흐름 (설명 다이얼로그, OS 요청, 설정 이동, 취소) |
 
 ## 폴더 구조
 
@@ -180,5 +213,6 @@ view_component/   # 해당 도메인 전용 UI 컴포넌트
 - [ ] `lib/user/provider/user_me_provider.dart` 의 자동 로그인(`getMe`), 소셜 로그인 TODO 채우기
 - [ ] `lib/common/pagination/` 의 응답 형식(`CursorPagination`)과 파라미터 이름(`PaginationParams`)을 서버 스펙에 맞게 수정
 - [ ] `lib/common/app_update/repository/app_version_repository.dart` 의 버전 API 경로와 응답 형식, `data.dart` 의 `appStoreId` 변경
+- [ ] 쓰지 않는 권한 삭제 (`AppPermission`, `AndroidManifest.xml`, `Info.plist`, `Podfile`), iOS 권한 사용 이유 문구 수정
 - [ ] `asset/app/` 의 아이콘 / 스플래시 이미지를 교체하고 생성 명령 실행
-- [ ] 사용하지 않는 샘플 정리 (`common/dio/sample/`, 알림 테스트 화면)
+- [ ] 사용하지 않는 샘플 정리 (`common/dio/sample/`, 알림 / 권한 테스트 화면)

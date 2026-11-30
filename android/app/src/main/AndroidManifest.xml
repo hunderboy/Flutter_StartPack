@@ -2,6 +2,16 @@
     <!-- 로컬 알림 : POST_NOTIFICATIONS / VIBRATE 는 플러그인이 자동 추가 -->
     <!-- 재부팅 후 예약 알림 복원 -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+
+    <!-- 권한 처리 (lib/common/permission/app_permission.dart 의 AppPermission 과 맞춘다. 쓰지 않는 권한은 삭제) -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- 사진 : Android 13+ 는 READ_MEDIA_IMAGES, 12 이하는 READ_EXTERNAL_STORAGE -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
     <application
         android:label="@string/app_name"
         android:name="${applicationName}"
