@@ -17,6 +17,7 @@ Common은 앱 전체에서 공통으로 사용하는 상수, 네트워크, 라�
 | `localNotificationProvider` | 로컬 알림 (즉시 / 예약 / 취소 / 권한 요청) |
 | `notificationTapHandlerProvider` | 알림 탭 시 payload 경로로 화면 이동 (로그인 전이면 로그인 후 이동) |
 | `connectivityProvider` / `isOnlineProvider` | 네트워크 연결 상태 (끊기면 모든 화면 상단에 OfflineBanner 표시) |
+| `appUpdateProvider` | 앱 시작 시 강제 / 권장 업데이트 확인 (RouterGuard 가 결과로 화면 결정) |
 
 ## 라우팅 흐름
 
@@ -24,6 +25,8 @@ Common은 앱 전체에서 공통으로 사용하는 상수, 네트워크, 라�
 `RouterGuardProvider.redirectLogic` 이 화면을 결정합니다.
 
 ```
+업데이트 Required           → /update (강제 업데이트, 다른 화면으로 못 감)
+업데이트 Checking / Optional → /splash 유지 (Optional 이면 Splash 에서 다이얼로그)
 UserModelLoading  → /splash 유지 (로그인 진행 중이면 /login 유지)
 null / Error      → /login
 UserModel         → /  (Lobby)
@@ -109,6 +112,20 @@ PaginationListView<PostModel>(
 - 다음 페이지를 불러오는 중에는 중복 요청하지 않고, 새로고침 중 늦게 도착한 이전 응답은 버립니다.
 - 예시 : `dio/sample/sample_post_pagination.dart` (jsonplaceholder 응답을 CursorPagination 으로 변환), Lobby 홈 탭
 
+## 강제 / 권장 업데이트 (app_update)
+
+```
+앱 시작 → appUpdateProvider 가 버전 확인 (최대 5초)
+  현재 < minVersion     → AppUpdateRequired → /update (ForceUpdateScreen)
+  현재 < latestVersion  → AppUpdateOptional → Splash 에서 다이얼로그 (나중에 / 업데이트)
+  그 외 / 확인 실패     → AppUpdateNone     → 평소 흐름
+```
+
+- 버전 비교는 `AppVersion.parse()` 로 자리별 숫자 비교를 합니다. (`1.10.0 > 1.9.0`, 빌드 번호 `+45` 는 무시)
+- "나중에" 를 누르면 그 최신 버전을 SecureStorage(`SKIPPED_UPDATE_VERSION_KEY`)에 저장하고 다시 묻지 않습니다. 더 새 버전이 나오면 다시 안내합니다.
+- 버전 정보는 `IAppVersionRepository` 로 가져옵니다. 기본은 서버 API(`GET /app/version?platform=android|ios`)이고, Remote Config 로 바꾸려면 구현체만 교체합니다.
+- 스토어 주소 : 서버의 `storeUrl` → 없으면 Android 는 패키지 이름, iOS 는 `data.dart` 의 `appStoreId` 로 만듭니다.
+
 ## 로컬 알림 (flutter_local_notifications)
 
 - `main.dart` 에서 `LocalNotificationService.instance.init()` 으로 초기화합니다. (권한 팝업은 띄우지 않음)
@@ -122,6 +139,7 @@ PaginationListView<PostModel>(
 
 ```
 common/
+├── app_update/         # 강제 / 권장 업데이트 (model / repository / provider / view : ForceUpdateScreen, 다이얼로그)
 ├── const/              # 상수값 (colors, data : 토큰 key / splash 시간, env : Flavor 별 서버 주소)
 ├── dio/                # Dio + Retrofit + JsonSerializable
 │   ├── dio.dart        #   dioProvider, CustomInterceptor

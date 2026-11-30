@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 
+import 'package:flutter_start_pack/common/app_update/view/force_update_screen.dart';
 import 'package:flutter_start_pack/common/view/notification_test_screen.dart';
 import 'package:flutter_start_pack/common/view/splash_screen.dart';
 import 'package:flutter_start_pack/lobby/lobby_screen.dart';
@@ -35,6 +36,12 @@ List<GoRoute> buildAppRoutes() => [
     path: '/splash',
     name: SplashScreen.routeName,
     builder: (_, _) => const SplashScreen(),
+  ),
+  // 강제 업데이트 (appUpdateProvider 가 AppUpdateRequired 일 때 RouterGuard 가 이동)
+  GoRoute(
+    path: '/update',
+    name: ForceUpdateScreen.routeName,
+    builder: (_, _) => const ForceUpdateScreen(),
   ),
   GoRoute(
     path: '/login',

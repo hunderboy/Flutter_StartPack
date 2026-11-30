@@ -15,6 +15,7 @@ Flutter Start Pack은 새 Flutter 앱을 시작할 때 매번 만드는 기본 �
 - 라이트 / 다크 / 시스템 테마, 다국어(한국어 / 영어, ARB)
 - 로컬 알림(즉시 / 예약, 알림 탭 시 payload 경로로 이동)
 - Flavor(dev / staging / prod) 환경 분리, 앱 아이콘과 네이티브 스플래시
+- 강제 / 권장 업데이트 체크(앱 시작 시 최소 / 최신 버전 비교)
 
 ## 개발 명령어
 
@@ -96,6 +97,7 @@ lib/
 - `lib/common/provider/route/go_router.dart`: `routerProvider`(GoRouter, 시작 경로 `/splash`)
 - `lib/common/provider/route/app_routes.dart`: 전체 경로 정의(`/` Lobby 하위에 `notification-test` 등). 새 화면은 여기에 `GoRoute`를 추가하고, 화면 클래스에 `static String get routeName => '...'`을 둡니다.
 - `lib/common/provider/route/router_guard_provider.dart`: `userMeProvider` 상태에 따른 `redirectLogic`(`/splash` ↔ `/login` ↔ `/`)
+- 업데이트 확인 결과(`appUpdateProvider`)가 로그인 상태보다 먼저 적용됩니다. 확인 중이거나 권장 업데이트면 `/splash`에 머무르고, 강제 업데이트면 `/update`로 보냅니다.
 - 로그인 / 로그아웃 시 화면에서 직접 `context.go()` 하지 말고 `userMeProvider` 상태만 바꾸세요. RouterGuard가 화면을 결정합니다.
 
 ### 데이터 계층
@@ -128,6 +130,13 @@ lib/
 - Android: `android/app/build.gradle.kts`의 `productFlavors`(앱 이름은 `resValue("string", "app_name", ...)`)
 - iOS: scheme `dev` / `staging` / `prod`, Build Configuration 9개(`Debug-dev` 등), `ios/Flutter/{Configuration}.xcconfig`. 앱 이름과 번들 ID는 Runner 타깃의 `APP_DISPLAY_NAME`, `PRODUCT_BUNDLE_IDENTIFIER`입니다. Configuration을 추가하면 `ios/Podfile`의 `project 'Runner', {...}`에도 등록해야 합니다.
 
+### 강제 / 권장 업데이트
+- `lib/common/app_update/`: `appUpdateProvider`(`AppUpdateNotifier`)가 앱 시작 시 `IAppVersionRepository`로 `minVersion` / `latestVersion`을 받아 설치된 버전(`packageInfoProvider`)과 비교합니다. 상태는 sealed class `AppUpdateStatus`(Checking / None / Optional / Required)입니다.
+- 버전 비교는 문자열이 아니라 `AppVersion.parse()`로 합니다.
+- 버전 정보를 못 가져오면(서버 오류, 5초 시간 초과, 형식 오류) 사용자를 막지 않고 `AppUpdateNone`으로 진행합니다. 이 동작은 유지하세요.
+- 권장 업데이트 다이얼로그는 `SplashScreen`에서 띄우고, "나중에"를 누른 버전은 SecureStorage(`SKIPPED_UPDATE_VERSION_KEY`)에 저장해 다시 묻지 않습니다.
+- Remote Config로 바꿀 때는 `IAppVersionRepository` 구현체를 만들어 `appVersionRepositoryProvider`만 교체합니다.
+
 ### 로컬 알림
 - `lib/common/notification/local_notification_service.dart`(`LocalNotificationService.instance`, `localNotificationProvider`). `main.dart`에서 `init()`만 하고 권한 팝업은 띄우지 않습니다. 알림을 보내기 전에 `requestPermission()`을 호출합니다.
 - `payload`에 GoRouter 경로(`'/...'`)를 넣으면 `notificationTapHandlerProvider`가 알림 탭 시 해당 화면으로 이동합니다(로그인 전이면 로그인 후 이동).
@@ -137,8 +146,8 @@ lib/
 ### 코드 생성
 다음 항목을 수정하면 build_runner를 실행해 생성 코드(`*.g.dart`)를 갱신하세요.
 
-- `@JsonSerializable` 모델·응답 클래스(`user_model.dart`, `api_response.dart`, `cursor_pagination_model.dart`, 샘플 모델 등)
-- `@RestApi` 리포지토리(`sample_repository.dart` 등)
+- `@JsonSerializable` 모델·응답 클래스(`user_model.dart`, `api_response.dart`, `cursor_pagination_model.dart`, `app_version_info.dart`, 샘플 모델 등)
+- `@RestApi` 리포지토리(`sample_repository.dart`, `app_version_repository.dart` 등)
 
 ARB 파일을 수정하면 `flutter gen-l10n`으로 `lib/l10n/gen/`을 갱신합니다. 생성 파일은 직접 고치지 마세요.
 
@@ -150,12 +159,14 @@ ARB 파일을 수정하면 `flutter gen-l10n`으로 `lib/l10n/gen/`을 갱신합
 - `app_exception.dart`의 서버 에러 메세지 파싱(`_parseServerMessage`)
 - `user_me_provider.dart`의 자동 로그인(`getMe`)과 소셜 로그인 SDK 연동
 - `main.dart`의 소셜 로그인 SDK / Firebase 초기화
+- `app_version_repository.dart`의 버전 API 경로와 응답 형식, `data.dart`의 `appStoreId`
 
 ### 테스트
 - `test/common/dio/custom_interceptor_test.dart`: 토큰 주입, 동시 401 시 재발급 1회, Refresh 만료 시 로그아웃
-- `test/common/route/router_guard_test.dart`: 유저 상태에 따른 Splash / Login / Lobby 화면 전환
+- `test/common/route/router_guard_test.dart`: 유저 상태에 따른 Splash / Login / Lobby 화면 전환, 강제 업데이트 화면 / 권장 업데이트 다이얼로그
 - `test/common/error/app_exception_test.dart`: DioException → AppException 변환, 화면 문구 선택
 - `test/common/pagination/pagination_test.dart`: 커서로 다음 페이지 이어 붙이기, 중복 요청 방지, 실패 / 새로고침, 무한스크롤 위젯
+- `test/common/app_update/`: 버전 비교, 강제 / 권장 / 없음 판단, "나중에" 저장, 확인 실패 시 진행
 - 프로바이더는 `ProviderContainer`/`ProviderScope`의 `overrides`(`overrideWith`, `overrideWithValue`)로 가짜 객체를 넣어 테스트합니다. 목 라이브러리는 쓰지 않습니다.
 - `context.colors`, `context.l10n`을 쓰는 위젯을 테스트할 때는 `MaterialApp`에 `theme: AppTheme.light`와 `localizationsDelegates`를 넣어야 합니다.
 - 변경 후에는 `flutter analyze`(이슈 0개 유지)와 `flutter test`를 실행해 확인합니다.

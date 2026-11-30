@@ -128,6 +128,32 @@ class AppLocalizationsEn extends AppLocalizations {
       'On Android, scheduled notifications may arrive a few seconds to minutes late due to battery optimization.';
 
   @override
+  String get updateRequiredTitle => 'Update required';
+
+  @override
+  String get updateRequiredMessage =>
+      'This version is no longer supported.\nPlease update to the latest version from the store.';
+
+  @override
+  String updateVersionInfo(String current, String required) {
+    return 'Current version $current · Requires $required or later';
+  }
+
+  @override
+  String get updateOptionalTitle => 'A new version is available';
+
+  @override
+  String updateOptionalMessage(String version) {
+    return 'Update to version $version for the best experience.';
+  }
+
+  @override
+  String get updateNow => 'Update';
+
+  @override
+  String get updateLater => 'Later';
+
+  @override
   String get paginationEmpty => 'Nothing to show yet.';
 
   @override

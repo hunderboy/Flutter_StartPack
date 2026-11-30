@@ -124,6 +124,32 @@ class AppLocalizationsKo extends AppLocalizations {
       'Android 는 배터리 최적화를 위해 예약 알림이 수 초~수 분 늦게 올 수 있어요.';
 
   @override
+  String get updateRequiredTitle => '업데이트가 필요해요';
+
+  @override
+  String get updateRequiredMessage =>
+      '지금 버전은 더 이상 사용할 수 없어요.\n스토어에서 최신 버전으로 업데이트해 주세요.';
+
+  @override
+  String updateVersionInfo(String current, String required) {
+    return '현재 버전 $current · 필요한 버전 $required 이상';
+  }
+
+  @override
+  String get updateOptionalTitle => '새 버전이 나왔어요';
+
+  @override
+  String updateOptionalMessage(String version) {
+    return '$version 버전으로 업데이트하면 더 나아진 앱을 사용할 수 있어요.';
+  }
+
+  @override
+  String get updateNow => '업데이트';
+
+  @override
+  String get updateLater => '나중에';
+
+  @override
   String get paginationEmpty => '표시할 항목이 없어요.';
 
   @override

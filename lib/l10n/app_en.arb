@@ -46,6 +46,14 @@
   "notificationCancelledAll": "All notifications cancelled.",
   "notificationAndroidDelayNote": "On Android, scheduled notifications may arrive a few seconds to minutes late due to battery optimization.",
 
+  "updateRequiredTitle": "Update required",
+  "updateRequiredMessage": "This version is no longer supported.\nPlease update to the latest version from the store.",
+  "updateVersionInfo": "Current version {current} · Requires {required} or later",
+  "updateOptionalTitle": "A new version is available",
+  "updateOptionalMessage": "Update to version {version} for the best experience.",
+  "updateNow": "Update",
+  "updateLater": "Later",
+
   "paginationEmpty": "Nothing to show yet.",
   "paginationFetchMoreFailed": "Couldn't load more.",
 

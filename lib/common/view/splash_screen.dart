@@ -1,15 +1,40 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:flutter_start_pack/common/app_update/model/app_update_status.dart';
+import 'package:flutter_start_pack/common/app_update/provider/app_update_provider.dart';
+import 'package:flutter_start_pack/common/app_update/view/optional_update_dialog.dart';
 import 'package:flutter_start_pack/common/const/colors.dart';
 
 /// Splash 화면
 /// 화면 자체는 UI 만 담당하고, 화면 전환은 RouterGuardProvider 가 담당한다.
 ///   userMeProvider 초기화(getMe) 시 splashDuration(3초) 대기
 ///   → 로그인 정보 없음(null) → redirect '/login'
-class SplashScreen extends StatelessWidget {
+///
+/// 업데이트 확인(appUpdateProvider)이 끝날 때까지 Splash 에 머무르고,
+/// 권장 업데이트(AppUpdateOptional)면 여기서 다이얼로그를 띄운다.
+class SplashScreen extends ConsumerStatefulWidget {
   static String get routeName => 'splash';
 
   const SplashScreen({super.key});
+
+  @override
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends ConsumerState<SplashScreen> {
+  @override
+  void initState() {
+    super.initState();
+
+    // 화면이 뜨기 전에 확인이 끝났을 수도 있어서 fireImmediately 로 현재 상태부터 확인한다.
+    ref.listenManual<AppUpdateStatus>(appUpdateProvider, (previous, next) {
+      if (next is! AppUpdateOptional || previous is AppUpdateOptional) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) showOptionalUpdateDialog(context, next);
+      });
+    }, fireImmediately: true);
+  }
 
   @override
   Widget build(BuildContext context) {

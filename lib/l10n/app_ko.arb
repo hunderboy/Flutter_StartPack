@@ -51,6 +51,25 @@
   "notificationCancelledAll": "모든 알림을 취소했어요.",
   "notificationAndroidDelayNote": "Android 는 배터리 최적화를 위해 예약 알림이 수 초~수 분 늦게 올 수 있어요.",
 
+  "updateRequiredTitle": "업데이트가 필요해요",
+  "updateRequiredMessage": "지금 버전은 더 이상 사용할 수 없어요.\n스토어에서 최신 버전으로 업데이트해 주세요.",
+  "updateVersionInfo": "현재 버전 {current} · 필요한 버전 {required} 이상",
+  "@updateVersionInfo": {
+    "placeholders": {
+      "current": { "type": "String", "example": "1.0.0" },
+      "required": { "type": "String", "example": "1.2.0" }
+    }
+  },
+  "updateOptionalTitle": "새 버전이 나왔어요",
+  "updateOptionalMessage": "{version} 버전으로 업데이트하면 더 나아진 앱을 사용할 수 있어요.",
+  "@updateOptionalMessage": {
+    "placeholders": {
+      "version": { "type": "String", "example": "1.4.0" }
+    }
+  },
+  "updateNow": "업데이트",
+  "updateLater": "나중에",
+
   "paginationEmpty": "표시할 항목이 없어요.",
   "paginationFetchMoreFailed": "더 불러오지 못했어요.",
 

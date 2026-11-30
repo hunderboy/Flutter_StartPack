@@ -320,6 +320,48 @@ abstract class AppLocalizations {
   /// **'Android 는 배터리 최적화를 위해 예약 알림이 수 초~수 분 늦게 올 수 있어요.'**
   String get notificationAndroidDelayNote;
 
+  /// No description provided for @updateRequiredTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'업데이트가 필요해요'**
+  String get updateRequiredTitle;
+
+  /// No description provided for @updateRequiredMessage.
+  ///
+  /// In ko, this message translates to:
+  /// **'지금 버전은 더 이상 사용할 수 없어요.\n스토어에서 최신 버전으로 업데이트해 주세요.'**
+  String get updateRequiredMessage;
+
+  /// No description provided for @updateVersionInfo.
+  ///
+  /// In ko, this message translates to:
+  /// **'현재 버전 {current} · 필요한 버전 {required} 이상'**
+  String updateVersionInfo(String current, String required);
+
+  /// No description provided for @updateOptionalTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 버전이 나왔어요'**
+  String get updateOptionalTitle;
+
+  /// No description provided for @updateOptionalMessage.
+  ///
+  /// In ko, this message translates to:
+  /// **'{version} 버전으로 업데이트하면 더 나아진 앱을 사용할 수 있어요.'**
+  String updateOptionalMessage(String version);
+
+  /// No description provided for @updateNow.
+  ///
+  /// In ko, this message translates to:
+  /// **'업데이트'**
+  String get updateNow;
+
+  /// No description provided for @updateLater.
+  ///
+  /// In ko, this message translates to:
+  /// **'나중에'**
+  String get updateLater;
+
   /// No description provided for @paginationEmpty.
   ///
   /// In ko, this message translates to:

@@ -18,6 +18,7 @@
 | 다국어 | flutter_localizations + intl (ARB) | 한국어 / 영어, `context.l10n.xxx` |
 | 페이지네이션 | PaginationNotifier + PaginationListView | 커서 기반 무한스크롤, 새로고침, 다음 페이지 실패 시 다시 시도 |
 | 아이콘 / 스플래시 | flutter_launcher_icons + flutter_native_splash | 앱 아이콘, Flutter 엔진이 뜨기 전 네이티브 스플래시 |
+| 업데이트 체크 | package_info_plus + url_launcher | 앱 시작 시 최소 / 최신 버전과 비교해 강제 / 권장 업데이트 안내 |
 
 ## 시작하기
 
@@ -96,6 +97,23 @@ dart run flutter_native_splash:create
 - 네이티브 스플래시는 Flutter `SplashScreen` 과 같은 배경색(`#146EFF`)과 같은 크기의 로고를 써서 자연스럽게 이어집니다.
 - `flutter_launcher_icons` 0.14.4 는 iOS 아이콘을 생성할 때 `project.pbxproj` 의 `ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS` 를 `AppIcon` 으로 잘못 바꿉니다. 실행 후 `YES` 로 되돌려 주세요.
 
+### 강제 / 권장 업데이트
+
+앱을 켤 때 Splash 에서 서버의 버전 정보와 설치된 앱 버전(`pubspec.yaml` 의 `version`)을 비교합니다.
+
+```
+GET /app/version?platform=ios   →   { "minVersion": "1.2.0", "latestVersion": "1.4.0", "storeUrl": "..." }
+
+현재 < minVersion     → 강제 업데이트 화면 (/update, 다른 화면으로 못 감)
+현재 < latestVersion  → Splash 에서 권장 업데이트 다이얼로그 ("나중에" 를 누른 버전은 다시 안 물어봄)
+그 외 / 확인 실패     → 평소대로 진행 (서버 오류나 5초 시간 초과로 사용자를 막지 않음)
+```
+
+- 코드는 `lib/common/app_update/` 에 있습니다. 화면 전환은 RouterGuard 가 `appUpdateProvider` 상태를 보고 정합니다.
+- 서버 경로와 응답 형식은 `app_version_repository.dart` 에서 맞춥니다. Firebase Remote Config 를 쓰려면 `IAppVersionRepository` 를 구현해서 `appVersionRepositoryProvider` 만 바꿉니다. (파일 안에 예시 있음)
+- 서버가 `storeUrl` 을 주지 않으면 Android 는 패키지 이름으로 플레이스토어 주소를, iOS 는 `lib/common/const/data.dart` 의 `appStoreId` 로 앱스토어 주소를 만듭니다.
+- 지금은 서버(`example.com`)가 없어서 확인이 실패하고 그대로 진행됩니다. 실제 서버를 연결하기 전까지는 이 상태가 정상입니다.
+
 ### 코드 생성
 
 모델(`@JsonSerializable`)이나 Repository(`@RestApi`)를 수정한 뒤에는 코드를 다시 생성합니다.
@@ -113,9 +131,10 @@ flutter test
 | 테스트 | 확인 내용 |
 |--------|-----------|
 | `test/common/dio/custom_interceptor_test.dart` | 토큰 주입, 동시 401 시 재발급 1회, Refresh 만료 시 로그아웃 |
-| `test/common/route/router_guard_test.dart` | 유저 상태에 따른 Splash / Login / Lobby 화면 전환 |
+| `test/common/route/router_guard_test.dart` | 유저 상태에 따른 Splash / Login / Lobby 화면 전환, 강제 업데이트 화면 / 권장 업데이트 다이얼로그 |
 | `test/common/error/app_exception_test.dart` | DioException → AppException 변환, 화면 문구 선택 |
 | `test/common/pagination/pagination_test.dart` | 커서로 다음 페이지 이어 붙이기, 중복 요청 방지, 실패 / 새로고침, 무한스크롤 위젯 |
+| `test/common/app_update/` | 버전 비교, 강제 / 권장 / 없음 판단, "나중에" 저장, 확인 실패 시 진행 |
 
 ## 폴더 구조
 
@@ -160,5 +179,6 @@ view_component/   # 해당 도메인 전용 UI 컴포넌트
 - [ ] `lib/common/dio/dio.dart` 의 토큰 재발급 경로(`refreshPath`)와 응답 파싱을 서버 스펙에 맞게 수정
 - [ ] `lib/user/provider/user_me_provider.dart` 의 자동 로그인(`getMe`), 소셜 로그인 TODO 채우기
 - [ ] `lib/common/pagination/` 의 응답 형식(`CursorPagination`)과 파라미터 이름(`PaginationParams`)을 서버 스펙에 맞게 수정
+- [ ] `lib/common/app_update/repository/app_version_repository.dart` 의 버전 API 경로와 응답 형식, `data.dart` 의 `appStoreId` 변경
 - [ ] `asset/app/` 의 아이콘 / 스플래시 이미지를 교체하고 생성 명령 실행
 - [ ] 사용하지 않는 샘플 정리 (`common/dio/sample/`, 알림 테스트 화면)

@@ -1,7 +1,12 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:flutter_start_pack/common/app_update/model/app_update_status.dart';
+import 'package:flutter_start_pack/common/app_update/model/app_version_info.dart';
+import 'package:flutter_start_pack/common/app_update/provider/app_update_provider.dart';
+import 'package:flutter_start_pack/common/app_update/view/force_update_screen.dart';
 import 'package:flutter_start_pack/common/dio/sample/sample_post_model.dart';
 import 'package:flutter_start_pack/common/dio/sample/sample_post_pagination.dart';
 import 'package:flutter_start_pack/common/pagination/model/cursor_pagination_model.dart';
@@ -25,6 +30,19 @@ class FakeUserMeNotifier extends UserMeStateNotifier {
   void setUser(UserModelBase? user) => state = user;
 }
 
+/// 버전 확인 없이 업데이트 상태를 직접 바꿀 수 있는 테스트용 Notifier
+class FakeAppUpdateNotifier extends AppUpdateNotifier {
+  @override
+  AppUpdateStatus build() => const AppUpdateNone();
+
+  @override
+  Future<void> check() async {}
+
+  void setStatus(AppUpdateStatus status) => state = status;
+}
+
+const _versionInfo = AppVersionInfo(minVersion: '1.2.0', latestVersion: '1.4.0');
+
 /// Lobby 홈 탭이 실제 API 를 호출하지 않도록 빈 목록을 돌려주는 Repository
 class _EmptyPostRepository implements IBasePaginationRepository<SamplePostModel> {
   @override
@@ -41,10 +59,12 @@ final _dummyUser = UserModel(
 
 void main() {
   late FakeUserMeNotifier userMe;
+  late FakeAppUpdateNotifier appUpdate;
 
   setUp(() {
     FlutterSecureStorage.setMockInitialValues({});
     userMe = FakeUserMeNotifier();
+    appUpdate = FakeAppUpdateNotifier();
   });
 
   Future<void> pumpApp(WidgetTester tester) async {
@@ -52,6 +72,7 @@ void main() {
       ProviderScope(
         overrides: [
           userMeProvider.overrideWith((ref) => userMe),
+          appUpdateProvider.overrideWith(() => appUpdate),
           notificationTapHandlerProvider.overrideWith((ref) {}),
           samplePostPaginationRepositoryProvider.overrideWithValue(_EmptyPostRepository()),
         ],
@@ -99,5 +120,60 @@ void main() {
     await changeUser(tester, null);
 
     expect(find.byType(SocialLoginScreen), findsOneWidget);
+  });
+
+  Future<void> changeUpdate(WidgetTester tester, AppUpdateStatus status) async {
+    appUpdate.setStatus(status);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+  }
+
+  testWidgets('업데이트 확인 중에는 로그인 정보가 없어도 Splash 에 머무른다', (tester) async {
+    await pumpApp(tester);
+    await changeUpdate(tester, const AppUpdateChecking());
+    await changeUser(tester, null);
+
+    expect(find.byType(SplashScreen), findsOneWidget);
+
+    await changeUpdate(tester, const AppUpdateNone());
+
+    expect(find.byType(SocialLoginScreen), findsOneWidget);
+  });
+
+  testWidgets('강제 업데이트면 업데이트 화면으로 가고, 로그인해도 벗어나지 못한다', (tester) async {
+    await pumpApp(tester);
+    await changeUpdate(
+      tester,
+      const AppUpdateRequired(currentVersion: '1.0.0', info: _versionInfo, storeUrl: 'https://store'),
+    );
+
+    expect(find.byType(ForceUpdateScreen), findsOneWidget);
+    expect(find.textContaining('1.2.0'), findsOneWidget); // 필요한 버전 표시
+
+    await changeUser(tester, _dummyUser);
+
+    expect(find.byType(ForceUpdateScreen), findsOneWidget);
+    expect(find.byType(LobbyScreen), findsNothing);
+  });
+
+  testWidgets('권장 업데이트면 Splash 에서 다이얼로그를 띄우고, "나중에" 를 누르면 진행한다', (tester) async {
+    await pumpApp(tester);
+    await changeUpdate(
+      tester,
+      const AppUpdateOptional(currentVersion: '1.2.0', info: _versionInfo, storeUrl: 'https://store'),
+    );
+    await changeUser(tester, null);
+
+    expect(find.byType(SplashScreen), findsOneWidget);
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.textContaining('1.4.0'), findsOneWidget); // 최신 버전 표시
+
+    await tester.tap(find.byType(TextButton)); // 나중에
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(SocialLoginScreen), findsOneWidget);
+    expect(appUpdate.state, isA<AppUpdateNone>());
   });
 }
