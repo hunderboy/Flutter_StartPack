@@ -23,7 +23,7 @@
 
 ## 시작하기
 
-Flutter 3.44 이상과 Dart 3.12 이상이 필요합니다. Android 빌드 설정은 Flutter 3.50.1 기준이며 Gradle 9.5.0, AGP 9.3.1, Kotlin 2.4.20, JDK 17 이상을 사용합니다.
+Flutter 3.44 이상과 Dart 3.12 이상이 필요합니다. Android 빌드 설정은 Flutter 3.50.1 기준이며 Gradle 9.5.0, AGP 9.3.1의 Built-in Kotlin, JDK 17 이상을 사용합니다.
 
 ```bash
 flutter pub get
