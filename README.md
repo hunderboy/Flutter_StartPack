@@ -23,7 +23,7 @@
 
 ## 시작하기
 
-Flutter 3.44 이상과 Dart 3.12 이상이 필요합니다. Flutter 3.44.4(Dart 3.12.2)로 검증했습니다.
+Flutter 3.44 이상과 Dart 3.12 이상이 필요합니다. Android 빌드 설정은 Flutter 3.50.1 기준이며 Gradle 9.5.0, AGP 9.3.1, Kotlin 2.4.20, JDK 17 이상을 사용합니다.
 
 ```bash
 flutter pub get
@@ -140,7 +140,7 @@ if (!granted) return;
 
 - OS 팝업 요청 결과가 permanentlyDenied 여도 설정 다이얼로그를 띄웁니다. (Android 는 "다시 묻지 않음" 상태여도 팝업 없이 거부만 돌아오는 경우가 있음)
 - 코드는 `lib/common/permission/` 에 있고, 테스트 화면은 마이 탭 → 권한 테스트입니다.
-- `permission_handler` 는 12.x 로 고정했습니다. 13.x(permission_handler_android 14.x)는 AGP 9 와 compileSdk 37 이 필요해서, 이 프로젝트(AGP 8.11)에서는 Android 빌드가 실패합니다. AGP 를 올린 뒤에 버전을 올리세요.
+- `permission_handler` 는 12.x 로 고정했습니다. 13.x(permission_handler_android 14.x)는 compileSdk 37이 필요하며 현재 프로젝트는 Flutter 기본 compileSdk 36을 사용합니다.
 - 지금은 카메라 / 사진 / 마이크 / 위치 / 알림 5개가 설정되어 있습니다. **쓰지 않는 권한은 세 곳에서 모두 지우세요.** 앱스토어 / 플레이스토어 심사에서 쓰지 않는 권한을 문제 삼을 수 있습니다.
   - `lib/common/permission/app_permission.dart` 의 `AppPermission`
   - Android : `android/app/src/main/AndroidManifest.xml` 의 `<uses-permission>`

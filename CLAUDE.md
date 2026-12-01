@@ -142,7 +142,7 @@ lib/
 - 권한이 필요한 기능 직전에 `lib/common/permission/permission_request.dart`의 `requestAppPermission(context, ref, AppPermission.xxx, rationale: ...)`을 호출합니다. 화면에서 `permission_handler`를 직접 부르지 마세요.
 - 흐름: 허용됨 → true / 아직 안 물어봄 → (설명 다이얼로그) → OS 팝업 / 설정에서 꺼짐 → 설정 이동 다이얼로그, false / 기기 제한 → false. OS 팝업 요청 결과가 permanentlyDenied여도 설정 이동 다이얼로그를 띄웁니다(Android "다시 묻지 않음" 대응).
 - 권한을 추가하거나 지울 때는 `AppPermission`, `AndroidManifest.xml`의 `<uses-permission>`, `Info.plist`의 `NS...UsageDescription`, `ios/Podfile`의 `PERMISSION_XXX=1`을 함께 맞춥니다. 하나라도 빠지면 iOS에서 항상 거부되거나 앱이 종료됩니다.
-- `permission_handler`는 12.x로 고정했습니다. 13.x는 AGP 9 / compileSdk 37이 필요해서 지금 프로젝트(AGP 8.11)에서 Android 빌드가 실패합니다. 요청 없이 올리지 마세요.
+- `permission_handler`는 12.x로 고정했습니다. 13.x는 compileSdk 37이 필요하며 현재 프로젝트는 Flutter 기본 compileSdk 36을 사용합니다. 요청 없이 올리지 마세요.
 - 테스트에서는 `permissionServiceProvider`를 가짜 `PermissionService`로 바꿉니다. 확인용 화면은 마이 탭 → 권한 테스트(`PermissionTestScreen`)입니다.
 
 ### 로컬 알림
