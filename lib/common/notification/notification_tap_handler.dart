@@ -23,6 +23,7 @@ final notificationTapHandlerProvider = Provider<void>((ref) {
 
   void navigate(String path) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!ref.mounted) return;
       if (kDebugMode) debugPrint('🔔 알림 탭 → $path');
       ref.read(routerProvider).go(path);
     });

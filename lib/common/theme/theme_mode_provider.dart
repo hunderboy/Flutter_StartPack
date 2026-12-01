@@ -20,7 +20,9 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
 
   /// 저장된 테마 모드 불러오기 (없으면 시스템 설정을 따른다)
   Future<void> _load() async {
+    final operationRef = ref;
     final saved = await ref.read(secureStorageProvider).read(key: THEME_MODE_KEY);
+    if (!operationRef.mounted) return;
     final mode = ThemeMode.values.where((m) => m.name == saved).firstOrNull;
     if (mode != null) state = mode;
   }

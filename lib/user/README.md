@@ -4,7 +4,7 @@
 
 ## 상태 관리 구조
 
-`userMeProvider` (StateNotifierProvider) 가 로그인 상태를 전역으로 관리합니다.
+`userMeProvider` (`NotifierProvider`) 가 로그인 상태를 전역으로 관리합니다.
 
     null              → 로그아웃 상태
     UserModelLoading  → 앱 진입 중(Splash) 또는 로그인 처리 중

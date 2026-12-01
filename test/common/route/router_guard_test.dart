@@ -21,9 +21,7 @@ import 'package:flutter_start_pack/user/provider/user_me_provider.dart';
 import 'package:flutter_start_pack/user/view/social_login_screen.dart';
 
 /// Splash 대기(getMe) 없이 상태를 직접 바꿀 수 있는 테스트용 Notifier
-class FakeUserMeNotifier extends UserMeStateNotifier {
-  FakeUserMeNotifier() : super(storage: const FlutterSecureStorage());
-
+class FakeUserMeNotifier extends UserMeNotifier {
   @override
   Future<void> getMe() async {}
 
@@ -71,7 +69,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          userMeProvider.overrideWith((ref) => userMe),
+          userMeProvider.overrideWith(() => userMe),
           appUpdateProvider.overrideWith(() => appUpdate),
           notificationTapHandlerProvider.overrideWith((ref) {}),
           samplePostPaginationRepositoryProvider.overrideWithValue(_EmptyPostRepository()),
@@ -120,6 +118,17 @@ void main() {
     await changeUser(tester, null);
 
     expect(find.byType(SocialLoginScreen), findsOneWidget);
+  });
+
+  testWidgets('구글 로그인 중 ProviderContainer가 해제되면 로그인 결과를 버린다', (tester) async {
+    final container = ProviderContainer(
+      overrides: [userMeProvider.overrideWith(() => userMe)],
+    );
+    final login = container.read(userMeProvider.notifier).googleLogin();
+    container.dispose();
+
+    await tester.pump(const Duration(seconds: 1));
+    expect(await login, isFalse);
   });
 
   Future<void> changeUpdate(WidgetTester tester, AppUpdateStatus status) async {

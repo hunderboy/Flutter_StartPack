@@ -6,7 +6,7 @@
 
 | 영역 | 사용 기술 | 내용 |
 |------|-----------|------|
-| 상태관리 | flutter_riverpod | 전역 Provider 구조, 로그인 상태(`userMeProvider`) |
+| 상태관리 | flutter_riverpod 3.x | 전역 Provider 구조, 로그인 상태(`userMeProvider`) |
 | 라우팅 | go_router | 로그인 상태에 따라 Splash / Login / Lobby 자동 전환 (RouterGuard) |
 | 네트워크 | dio + retrofit + json_serializable | 토큰 자동 주입, 401 시 토큰 재발급 후 재전송 (동시 요청 대응) |
 | 저장소 | flutter_secure_storage | 토큰 / 테마 설정 저장 |
@@ -22,6 +22,8 @@
 | 권한 처리 | permission_handler | 권한 요청 → 설명 다이얼로그 → OS 팝업 → 설정 이동 안내를 한 함수로 |
 
 ## 시작하기
+
+Flutter 3.44 이상과 Dart 3.12 이상이 필요합니다. Flutter 3.44.4(Dart 3.12.2)로 검증했습니다.
 
 ```bash
 flutter pub get

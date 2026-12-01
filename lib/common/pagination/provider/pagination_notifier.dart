@@ -32,20 +32,24 @@ abstract class PaginationNotifier<T extends IModelWithId> extends Notifier<Curso
 
   @override
   CursorPaginationBase build() {
-    Future.microtask(paginate); // build 가 끝난 뒤 첫 페이지 요청
+    final buildRef = ref;
+    Future.microtask(() async {
+      if (buildRef.mounted) await paginate();
+    });
     return CursorPaginationLoading();
   }
 
   /// 첫 페이지 요청 (처음 진입 / 에러 화면에서 다시 시도)
   Future<void> paginate() async {
+    final operationRef = ref;
     final id = ++_requestId;
     state = CursorPaginationLoading();
 
     try {
       final resp = await repository.paginate(params: PaginationParams(count: fetchCount));
-      if (id == _requestId) state = resp;
+      if (operationRef.mounted && id == _requestId) state = resp;
     } catch (e) {
-      if (id == _requestId) state = CursorPaginationError(e);
+      if (operationRef.mounted && id == _requestId) state = CursorPaginationError(e);
     }
   }
 
@@ -56,12 +60,13 @@ abstract class PaginationNotifier<T extends IModelWithId> extends Notifier<Curso
     final current = state;
     if (current is! CursorPagination<T>) return paginate();
 
+    final operationRef = ref;
     final id = ++_requestId;
     try {
       final resp = await repository.paginate(params: PaginationParams(count: fetchCount));
-      if (id == _requestId) state = resp;
+      if (operationRef.mounted && id == _requestId) state = resp;
     } catch (_) {
-      if (id == _requestId) state = CursorPagination<T>(meta: current.meta, data: current.data);
+      if (operationRef.mounted && id == _requestId) state = CursorPagination<T>(meta: current.meta, data: current.data);
       rethrow;
     }
   }
@@ -77,6 +82,7 @@ abstract class PaginationNotifier<T extends IModelWithId> extends Notifier<Curso
       return;
     }
 
+    final operationRef = ref;
     final id = ++_requestId;
     state = CursorPaginationFetchingMore<T>(meta: current.meta, data: current.data);
 
@@ -84,11 +90,11 @@ abstract class PaginationNotifier<T extends IModelWithId> extends Notifier<Curso
       final resp = await repository.paginate(
         params: PaginationParams(after: current.data.last.id.toString(), count: fetchCount),
       );
-      if (id == _requestId) {
+      if (operationRef.mounted && id == _requestId) {
         state = CursorPagination<T>(meta: resp.meta, data: [...current.data, ...resp.data]);
       }
     } catch (e) {
-      if (id == _requestId) {
+      if (operationRef.mounted && id == _requestId) {
         state = CursorPaginationFetchMoreError<T>(meta: current.meta, data: current.data, error: e);
       }
     }

@@ -14,24 +14,26 @@ import 'package:flutter_start_pack/user/model/user_model.dart';
 ///
 /// RouterGuardProvider 가 이 상태를 감시하여 화면을 자동으로 전환한다.
 /// (화면에서 직접 context.go 하지 않고, 상태만 변경하면 된다.)
-final userMeProvider = StateNotifierProvider<UserMeStateNotifier, UserModelBase?>((ref) {
-  final storage = ref.watch(secureStorageProvider);
-  return UserMeStateNotifier(storage: storage);
-});
+final userMeProvider = NotifierProvider<UserMeNotifier, UserModelBase?>(UserMeNotifier.new);
 
-class UserMeStateNotifier extends StateNotifier<UserModelBase?> {
-  final FlutterSecureStorage storage;
+class UserMeNotifier extends Notifier<UserModelBase?> {
+  late FlutterSecureStorage _storage;
 
-  UserMeStateNotifier({required this.storage}) : super(UserModelLoading()) {
+  @override
+  UserModelBase? build() {
+    _storage = ref.watch(secureStorageProvider);
     getMe();
+    return UserModelLoading();
   }
 
   /// 내정보 요청 (앱 진입 시) ---------------------------------------------------------
   Future<void> getMe() async {
+    final operationRef = ref;
     await Future.delayed(splashDuration); // Splash 화면 3초 보여주기
+    if (!operationRef.mounted) return;
 
     // TODO: 자동 로그인이 필요하면 아래 주석을 해제하고 서버에 내정보 요청
-    // final accessToken = await storage.read(key: ACCESS_TOKEN_KEY);
+    // final accessToken = await _storage.read(key: ACCESS_TOKEN_KEY);
     // if (accessToken != null) {
     //   state = await userMeRepository.getMe();
     //   return;
@@ -43,6 +45,7 @@ class UserMeStateNotifier extends StateNotifier<UserModelBase?> {
   /// 구글 로그인 ---------------------------------------------------------------------
   /// 현재는 Fake 로그인 : 1초 대기 후 더미 유저로 로그인 처리 → Lobby 화면으로 이동
   Future<bool> googleLogin() async {
+    final operationRef = ref;
     try {
       state = UserModelLoading();
 
@@ -50,19 +53,16 @@ class UserMeStateNotifier extends StateNotifier<UserModelBase?> {
       //   final googleUser = await GoogleSignIn.instance.authenticate();
       //   final idToken = googleUser.authentication.idToken;
       // TODO: 서버에 idToken 전송 → accessToken / refreshToken 수신 후 저장
-      //   await storage.write(key: ACCESS_TOKEN_KEY, value: resp.accessToken);
-      //   await storage.write(key: REFRESH_TOKEN_KEY, value: resp.refreshToken);
+      //   await _storage.write(key: ACCESS_TOKEN_KEY, value: resp.accessToken);
+      //   await _storage.write(key: REFRESH_TOKEN_KEY, value: resp.refreshToken);
       await Future.delayed(const Duration(seconds: 1));
+      if (!operationRef.mounted) return false;
 
-      state = UserModel(
-        id: 1,
-        name: '홍길동',
-        email: 'test@gmail.com',
-        loginType: SocialLoginType.google,
-      );
+      state = UserModel(id: 1, name: '홍길동', email: 'test@gmail.com', loginType: SocialLoginType.google);
       return true;
     } catch (error, stack) {
       if (kDebugMode) debugPrint('구글 로그인 실패 : $error\n$stack');
+      if (!operationRef.mounted) return false;
       state = UserModelError(message: '구글 로그인 실패: $error');
       return false;
     }
@@ -82,11 +82,9 @@ class UserMeStateNotifier extends StateNotifier<UserModelBase?> {
 
   /// 로그아웃 -----------------------------------------------------------------------
   Future<void> logout() async {
+    final storage = _storage;
     state = null; // → 로그인 화면으로 이동
 
-    await Future.wait([
-      storage.delete(key: ACCESS_TOKEN_KEY),
-      storage.delete(key: REFRESH_TOKEN_KEY),
-    ]);
+    await Future.wait([storage.delete(key: ACCESS_TOKEN_KEY), storage.delete(key: REFRESH_TOKEN_KEY)]);
   }
 }

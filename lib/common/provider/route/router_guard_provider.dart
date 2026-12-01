@@ -11,8 +11,10 @@ import 'package:flutter_start_pack/user/provider/user_me_provider.dart';
 
 /// GoRouter 사용을 위해
 /// 각 Route 정보와 Redirect 로직을 가지고 있는 RouterGuardProvider
-final routerGuardProvider = ChangeNotifierProvider<RouterGuardProvider>((ref) {
-  return RouterGuardProvider(ref: ref);
+final routerGuardProvider = Provider<RouterGuardProvider>((ref) {
+  final guard = RouterGuardProvider(ref: ref);
+  ref.onDispose(guard.dispose);
+  return guard;
 });
 
 class RouterGuardProvider extends ChangeNotifier {

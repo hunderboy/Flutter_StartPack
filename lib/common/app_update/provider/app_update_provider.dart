@@ -11,7 +11,8 @@ import 'package:flutter_start_pack/common/const/data.dart';
 import 'package:flutter_start_pack/common/storage/secure_storage.dart';
 
 /// 설치된 앱 정보 (version 은 pubspec.yaml 의 version 에서 + 앞부분)
-final packageInfoProvider = FutureProvider<PackageInfo>((ref) => PackageInfo.fromPlatform());
+/// 앱 시작 시 읽기에 실패하면 바로 업데이트 확인을 건너뛴다.
+final packageInfoProvider = FutureProvider<PackageInfo>((ref) => PackageInfo.fromPlatform(), retry: (_, _) => null);
 
 /// 앱 업데이트 확인 (강제 / 권장)
 ///
@@ -29,17 +30,23 @@ class AppUpdateNotifier extends Notifier<AppUpdateStatus> {
 
   @override
   AppUpdateStatus build() {
-    Future.microtask(check);
+    final buildRef = ref;
+    Future.microtask(() async {
+      if (buildRef.mounted) await check();
+    });
     return const AppUpdateChecking();
   }
 
   Future<void> check() async {
+    final operationRef = ref;
     state = const AppUpdateChecking();
 
     try {
       final packageInfo = await ref.read(packageInfoProvider.future);
+      if (!operationRef.mounted) return;
       final info = await ref.read(appVersionRepositoryProvider).fetchVersionInfo(_platformName).timeout(checkTimeout);
 
+      if (!operationRef.mounted) return;
       final current = AppVersion.parse(packageInfo.version);
       final storeUrl = info.storeUrl ?? defaultStoreUrl(defaultTargetPlatform, packageInfo.packageName);
 
@@ -48,13 +55,18 @@ class AppUpdateNotifier extends Notifier<AppUpdateStatus> {
         return;
       }
 
-      if (current < AppVersion.parse(info.latestVersion) && !await _isSkipped(info)) {
-        state = AppUpdateOptional(currentVersion: packageInfo.version, info: info, storeUrl: storeUrl);
-        return;
+      if (current < AppVersion.parse(info.latestVersion)) {
+        final skipped = await _isSkipped(info);
+        if (!operationRef.mounted) return;
+        if (!skipped) {
+          state = AppUpdateOptional(currentVersion: packageInfo.version, info: info, storeUrl: storeUrl);
+          return;
+        }
       }
 
       state = const AppUpdateNone();
     } catch (error) {
+      if (!operationRef.mounted) return;
       if (kDebugMode) debugPrint('⚠️ 업데이트 확인 실패 (그대로 진행) : $error');
       state = const AppUpdateNone();
     }

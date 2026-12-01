@@ -34,7 +34,9 @@ final dioProvider = Provider<Dio>((ref) {
   dio.interceptors.add(
     CustomInterceptor(
       storage: storage,
-      onLogout: () => ref.read(userMeProvider.notifier).logout(),
+      onLogout: () async {
+        if (ref.mounted) await ref.read(userMeProvider.notifier).logout();
+      },
     ),
   );
 

@@ -10,7 +10,7 @@ Common은 앱 전체에서 공통으로 사용하는 상수, 네트워크, 라�
 | Provider | 역할 |
 |----------|------|
 | `routerProvider` | GoRouter 라우팅 설정 (userMeProvider 상태에 따른 리다이렉트 포함) |
-| `routerGuardProvider` | Route 목록 + redirect 로직 (userMeProvider 변경 시 notifyListeners) |
+| `routerGuardProvider` | Route 목록과 redirect 로직 (`Provider`에서 관리하며 인증·업데이트 상태 변경 시 GoRouter 갱신) |
 | `dioProvider` | 공용 Dio (PrettyDioLogger + 토큰 자동 주입 인터셉터) |
 | `secureStorageProvider` | FlutterSecureStorage (토큰 저장) |
 | `sampleRepositoryProvider` | Retrofit Repository 예시 |

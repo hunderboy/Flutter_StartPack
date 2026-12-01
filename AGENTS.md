@@ -89,8 +89,8 @@ lib/
 기능 폴더마다 `README.md`(common, lobby, user)가 있으니 해당 영역을 수정하기 전에 먼저 읽어 보세요. 각 기능 폴더는 `model/`, `provider/`, `repository/`(필요할 때), `view/`, `view_component/`로 나뉩니다. 화면은 `view/`의 스크린이 `view_component/ui_<screen_name>/` 아래 위젯으로 쪼개지는 구조입니다(예: `lobby/view_component/ui_lobby_screen/`).
 
 ### 상태 관리
-- **Riverpod**(`flutter_riverpod` 2.x)이 주 상태 관리 도구입니다. `@riverpod` 코드 생성(`riverpod_generator`)은 쓰지 않고 `Provider`/`StateNotifierProvider`/`NotifierProvider`/`StreamProvider`/`ChangeNotifierProvider`를 직접 선언합니다. 새 프로바이더는 `NotifierProvider`를 우선 사용하세요.
-- 인증 상태는 `lib/user/provider/user_me_provider.dart`의 `userMeProvider`(`StateNotifierProvider<UserMeStateNotifier, UserModelBase?>`)에서 관리합니다.
+- **Riverpod**(`flutter_riverpod` 3.x)이 주 상태 관리 도구입니다. `@riverpod` 코드 생성(`riverpod_generator`)은 쓰지 않고 `Provider`/`NotifierProvider`/`StreamProvider`를 직접 선언합니다. 새 프로바이더는 `NotifierProvider`를 우선 사용하세요.
+- 인증 상태는 `lib/user/provider/user_me_provider.dart`의 `userMeProvider`(`NotifierProvider<UserMeNotifier, UserModelBase?>`)에서 관리합니다.
   - `null`: 로그아웃, `UserModelLoading`: Splash 또는 로그인 처리 중, `UserModelError`: 실패, `UserModel`: 로그인 완료
   - `UserModelBase`는 sealed class입니다. 새 상태 모델도 sealed class + switch 패턴을 사용합니다.
 
