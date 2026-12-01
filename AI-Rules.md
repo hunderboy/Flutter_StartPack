@@ -84,7 +84,7 @@ open ios/Runner.xcworkspace
 lib/
 ├── main.dart     # 세로 고정, 로컬 알림 초기화, ProviderScope, MaterialApp.router(테마, 다국어, OfflineBanner, Flavor 리본)
 ├── common/       # 공통 상수, Dio, 에러, 페이지네이션, 라우터, 테마, 알림, 저장소, 공통 UI
-├── user/         # 소셜 로그인, 로그인 상태(userMeProvider)
+├── user/         # 소셜 로그인, 로그인 상태(authStateProvider)
 ├── lobby/        # 로그인 후 메인 화면(하단 탭: 홈 / 검색 / 마이)
 └── l10n/         # 다국어 ARB 파일, context.l10n 확장, 생성 코드(gen/)
 ```
@@ -93,16 +93,16 @@ lib/
 
 ### 상태 관리
 - **Riverpod**(`flutter_riverpod` 3.x)이 주 상태 관리 도구입니다. `@riverpod` 코드 생성(`riverpod_generator`)은 쓰지 않고 `Provider`/`NotifierProvider`/`StreamProvider`를 직접 선언합니다. 새 프로바이더는 `NotifierProvider`를 우선 사용하세요.
-- 인증 상태는 `lib/user/provider/user_me_provider.dart`의 `userMeProvider`(`NotifierProvider<UserMeNotifier, UserModelBase?>`)에서 관리합니다.
+- 인증 상태는 `lib/user/provider/auth_state_provider.dart`의 `authStateProvider`(`NotifierProvider<AuthStateNotifier, UserModelBase?>`)에서 관리합니다.
   - `null`: 로그아웃, `UserModelLoading`: Splash 또는 로그인 처리 중, `UserModelError`: 실패, `UserModel`: 로그인 완료
   - `UserModelBase`는 sealed class입니다. 새 상태 모델도 sealed class + switch 패턴을 사용합니다.
 
 ### 라우팅
 - `lib/common/provider/route/go_router.dart`: `routerProvider`(GoRouter, 시작 경로 `/splash`)
 - `lib/common/provider/route/app_routes.dart`: 전체 경로 정의(`/` Lobby 하위에 `notification-test` 등). 새 화면은 여기에 `GoRoute`를 추가하고, 화면 클래스에 `static String get routeName => '...'`을 둡니다.
-- `lib/common/provider/route/router_guard_provider.dart`: `userMeProvider` 상태에 따른 `redirectLogic`(`/splash` ↔ `/login` ↔ `/`)
+- `lib/common/provider/route/router_guard_provider.dart`: `authStateProvider` 상태에 따른 `redirectLogic`(`/splash` ↔ `/login` ↔ `/`)
 - 업데이트 확인 결과(`appUpdateProvider`)가 로그인 상태보다 먼저 적용됩니다. 확인 중이거나 권장 업데이트면 `/splash`에 머무르고, 강제 업데이트면 `/update`로 보냅니다.
-- 로그인 / 로그아웃 시 화면에서 직접 `context.go()` 하지 말고 `userMeProvider` 상태만 바꾸세요. RouterGuard가 화면을 결정합니다.
+- 로그인 / 로그아웃 시 화면에서 직접 `context.go()` 하지 말고 `authStateProvider` 상태만 바꾸세요. RouterGuard가 화면을 결정합니다.
 
 ### 데이터 계층
 - **API**: Retrofit(`@RestApi`) + Dio. 리포지토리는 `ref.watch(dioProvider)`를 주입받아 만듭니다. 새 리포지토리는 `lib/common/dio/sample/sample_repository.dart`를 참고합니다.
@@ -168,7 +168,7 @@ ARB 파일을 수정하면 `flutter gen-l10n`으로 `lib/l10n/gen/`을 갱신합
 - `env.dart`의 Flavor별 서버 주소(현재 `example.com`)
 - `dio.dart`의 토큰 재발급 경로(`refreshPath`)와 응답 파싱
 - `app_exception.dart`의 서버 에러 메세지 파싱(`_parseServerMessage`)
-- `user_me_provider.dart`의 자동 로그인(`getMe`)과 소셜 로그인 SDK 연동
+- `auth_state_provider.dart`의 자동 로그인(`getMe`)과 소셜 로그인 SDK 연동
 - `main.dart`의 소셜 로그인 SDK / Firebase 초기화
 - `app_version_repository.dart`의 버전 API 경로와 응답 형식, `data.dart`의 `appStoreId`
 - 쓰지 않는 권한 삭제와 `Info.plist`의 권한 사용 이유 문구(현재 예시 문구)

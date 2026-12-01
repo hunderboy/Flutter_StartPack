@@ -6,7 +6,7 @@
 
 | 영역 | 사용 기술 | 내용 |
 |------|-----------|------|
-| 상태관리 | flutter_riverpod 3.x | 전역 Provider 구조, 로그인 상태(`userMeProvider`) |
+| 상태관리 | flutter_riverpod 3.x | 전역 Provider 구조, 로그인 상태(`authStateProvider`) |
 | 라우팅 | go_router | 로그인 상태에 따라 Splash / Login / Lobby 자동 전환 (RouterGuard) |
 | 네트워크 | dio + retrofit + json_serializable | 토큰 자동 주입, 401 시 토큰 재발급 후 재전송 (동시 요청 대응) |
 | 저장소 | flutter_secure_storage | 토큰 / 테마 설정 저장 |
@@ -179,7 +179,7 @@ flutter test
 lib/
 ├── main.dart     # 앱 진입점 (세로 고정, 알림 초기화, ProviderScope)
 ├── common/       # 공통 : 상수, dio, 라우팅, 테마, 알림, 공통 UI   → lib/common/README.md
-├── user/         # 소셜 로그인, 로그인 상태(userMeProvider)          → lib/user/README.md
+├── user/         # 소셜 로그인, 로그인 상태(authStateProvider)          → lib/user/README.md
 ├── lobby/        # 로그인 후 메인 화면 (탭 : 홈 / 검색 / 마이)       → lib/lobby/README.md
 └── l10n/         # 다국어 ARB 파일 + 생성 코드(gen/)
 ```
@@ -196,7 +196,7 @@ view_component/   # 해당 도메인 전용 UI 컴포넌트
 
 ## 화면 전환 흐름
 
-화면에서 직접 `context.go()` 하지 않고 `userMeProvider` 상태만 바꾸면 `RouterGuardProvider` 가 화면을 결정합니다.
+화면에서 직접 `context.go()` 하지 않고 `authStateProvider` 상태만 바꾸면 `RouterGuardProvider` 가 화면을 결정합니다.
 
 ```
 앱 실행 → UserModelLoading → /splash
@@ -212,7 +212,7 @@ view_component/   # 해당 도메인 전용 UI 컴포넌트
 - [ ] `lib/common/const/env.dart` 의 Flavor 별 서버 주소 변경
 - [ ] `lib/common/error/app_exception.dart` 의 서버 에러 메세지 파싱(`_parseServerMessage`)을 서버 스펙에 맞게 수정
 - [ ] `lib/common/dio/dio.dart` 의 토큰 재발급 경로(`refreshPath`)와 응답 파싱을 서버 스펙에 맞게 수정
-- [ ] `lib/user/provider/user_me_provider.dart` 의 자동 로그인(`getMe`), 소셜 로그인 TODO 채우기
+- [ ] `lib/user/provider/auth_state_provider.dart` 의 자동 로그인(`getMe`), 소셜 로그인 TODO 채우기
 - [ ] `lib/common/pagination/` 의 응답 형식(`CursorPagination`)과 파라미터 이름(`PaginationParams`)을 서버 스펙에 맞게 수정
 - [ ] `lib/common/app_update/repository/app_version_repository.dart` 의 버전 API 경로와 응답 형식, `data.dart` 의 `appStoreId` 변경
 - [ ] 쓰지 않는 권한 삭제 (`AppPermission`, `AndroidManifest.xml`, `Info.plist`, `Podfile`), iOS 권한 사용 이유 문구 수정

@@ -9,7 +9,7 @@ Common은 앱 전체에서 공통으로 사용하는 상수, 네트워크, 라�
 
 | Provider | 역할 |
 |----------|------|
-| `routerProvider` | GoRouter 라우팅 설정 (userMeProvider 상태에 따른 리다이렉트 포함) |
+| `routerProvider` | GoRouter 라우팅 설정 (authStateProvider 상태에 따른 리다이렉트 포함) |
 | `routerGuardProvider` | Route 목록과 redirect 로직 (`Provider`에서 관리하며 인증·업데이트 상태 변경 시 GoRouter 갱신) |
 | `dioProvider` | 공용 Dio (PrettyDioLogger + 토큰 자동 주입 인터셉터) |
 | `secureStorageProvider` | FlutterSecureStorage (토큰 저장) |
@@ -22,7 +22,7 @@ Common은 앱 전체에서 공통으로 사용하는 상수, 네트워크, 라�
 
 ## 라우팅 흐름
 
-화면에서 직접 `context.go()` 하지 않고 `userMeProvider` 상태만 변경하면
+화면에서 직접 `context.go()` 하지 않고 `authStateProvider` 상태만 변경하면
 `RouterGuardProvider.redirectLogic` 이 화면을 결정합니다.
 
 ```

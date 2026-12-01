@@ -4,7 +4,7 @@
 
 ## 상태 관리 구조
 
-`userMeProvider` (`NotifierProvider`) 가 로그인 상태를 전역으로 관리합니다.
+`authStateProvider` (`NotifierProvider`) 가 로그인 상태를 전역으로 관리합니다.
 
     null              → 로그아웃 상태
     UserModelLoading  → 앱 진입 중(Splash) 또는 로그인 처리 중
@@ -18,7 +18,7 @@
 | 구글 | Fake 로그인 (1초 후 더미 유저로 로그인 → Lobby 이동) |
 | 애플 / 카카오 / 네이버 | 버튼만 존재 ("준비 중" 안내) |
 
-실제 연동 시 `user_me_provider.dart` 의 각 메서드 TODO 를 채웁니다.
+실제 연동 시 `auth_state_provider.dart` 의 각 메서드 TODO 를 채웁니다.
 
 ```
 소셜 SDK 호출 → 플랫폼 토큰 획득
@@ -32,7 +32,7 @@
 ```
 user/
 ├── model/              # UserModel (sealed UserModelBase)
-├── provider/           # userMeProvider
+├── provider/           # authStateProvider
 ├── view/               # SocialLoginScreen
 └── view_component/     # SocialLoginButton
 ```

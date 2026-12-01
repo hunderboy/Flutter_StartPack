@@ -17,11 +17,11 @@ import 'package:flutter_start_pack/common/view/splash_screen.dart';
 import 'package:flutter_start_pack/lobby/lobby_screen.dart';
 import 'package:flutter_start_pack/main.dart';
 import 'package:flutter_start_pack/user/model/user_model.dart';
-import 'package:flutter_start_pack/user/provider/user_me_provider.dart';
+import 'package:flutter_start_pack/user/provider/auth_state_provider.dart';
 import 'package:flutter_start_pack/user/view/social_login_screen.dart';
 
 /// Splash 대기(getMe) 없이 상태를 직접 바꿀 수 있는 테스트용 Notifier
-class FakeUserMeNotifier extends UserMeNotifier {
+class FakeAuthStateNotifier extends AuthStateNotifier {
   @override
   Future<void> getMe() async {}
 
@@ -56,12 +56,12 @@ final _dummyUser = UserModel(
 );
 
 void main() {
-  late FakeUserMeNotifier userMe;
+  late FakeAuthStateNotifier authNotifier;
   late FakeAppUpdateNotifier appUpdate;
 
   setUp(() {
     FlutterSecureStorage.setMockInitialValues({});
-    userMe = FakeUserMeNotifier();
+    authNotifier = FakeAuthStateNotifier();
     appUpdate = FakeAppUpdateNotifier();
   });
 
@@ -69,7 +69,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          userMeProvider.overrideWith(() => userMe),
+          authStateProvider.overrideWith(() => authNotifier),
           appUpdateProvider.overrideWith(() => appUpdate),
           notificationTapHandlerProvider.overrideWith((ref) {}),
           samplePostPaginationRepositoryProvider.overrideWithValue(_EmptyPostRepository()),
@@ -82,7 +82,7 @@ void main() {
 
   /// Splash 의 CircularProgressIndicator 때문에 pumpAndSettle 대신 몇 프레임만 진행한다.
   Future<void> changeUser(WidgetTester tester, UserModelBase? user) async {
-    userMe.setUser(user);
+    authNotifier.setUser(user);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
   }
@@ -122,9 +122,9 @@ void main() {
 
   testWidgets('구글 로그인 중 ProviderContainer가 해제되면 로그인 결과를 버린다', (tester) async {
     final container = ProviderContainer(
-      overrides: [userMeProvider.overrideWith(() => userMe)],
+      overrides: [authStateProvider.overrideWith(() => authNotifier)],
     );
-    final login = container.read(userMeProvider.notifier).googleLogin();
+    final login = container.read(authStateProvider.notifier).googleLogin();
     container.dispose();
 
     await tester.pump(const Duration(seconds: 1));

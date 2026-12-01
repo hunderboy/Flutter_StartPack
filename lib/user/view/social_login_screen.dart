@@ -7,12 +7,12 @@ import 'package:flutter_start_pack/common/theme/app_colors.dart';
 import 'package:flutter_start_pack/common/view_component/theme_mode_button.dart';
 import 'package:flutter_start_pack/common/view_component/toast/custom_snack_bar.dart';
 import 'package:flutter_start_pack/user/model/user_model.dart';
-import 'package:flutter_start_pack/user/provider/user_me_provider.dart';
+import 'package:flutter_start_pack/user/provider/auth_state_provider.dart';
 import 'package:flutter_start_pack/user/view_component/ui_social_login_screen/social_login_button.dart';
 import 'package:flutter_start_pack/l10n/l10n.dart';
 
 /// 소셜 로그인 화면 (구글 / 애플 / 카카오 / 네이버)
-/// 로그인 성공 시 userMeProvider 상태가 UserModel 로 변경되고,
+/// 로그인 성공 시 authStateProvider 상태가 UserModel 로 변경되고,
 /// RouterGuardProvider 가 이를 감지하여 Lobby 화면으로 이동시킨다.
 class SocialLoginScreen extends ConsumerWidget {
   static String get routeName => 'login';
@@ -21,12 +21,12 @@ class SocialLoginScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(userMeProvider);
-    final notifier = ref.read(userMeProvider.notifier);
+    final user = ref.watch(authStateProvider);
+    final notifier = ref.read(authStateProvider.notifier);
     final l10n = context.l10n;
 
     /// 로그인 실패 시 SnackBar 표시
-    ref.listen<UserModelBase?>(userMeProvider, (previous, next) {
+    ref.listen<UserModelBase?>(authStateProvider, (previous, next) {
       if (next is UserModelError) {
         showCustomSnackBar(context, l10n.loginFailed, SnackBarType.negative);
       }

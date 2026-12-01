@@ -6,7 +6,7 @@ import 'package:flutter_start_pack/common/const/data.dart';
 import 'package:flutter_start_pack/common/storage/secure_storage.dart';
 import 'package:flutter_start_pack/user/model/user_model.dart';
 
-/// 유저 상태를 관리하는 userMeProvider (UserModelBase? 상태 관리)
+/// 유저 상태를 관리하는 authStateProvider (UserModelBase? 상태 관리)
 ///   null             : 로그아웃 상태
 ///   UserModelLoading : 계정정보 가져오는 중 (Splash / 로그인 진행 중)
 ///   UserModelError   : 계정정보 가져오는데 에러 발생
@@ -14,9 +14,9 @@ import 'package:flutter_start_pack/user/model/user_model.dart';
 ///
 /// RouterGuardProvider 가 이 상태를 감시하여 화면을 자동으로 전환한다.
 /// (화면에서 직접 context.go 하지 않고, 상태만 변경하면 된다.)
-final userMeProvider = NotifierProvider<UserMeNotifier, UserModelBase?>(UserMeNotifier.new);
+final authStateProvider = NotifierProvider<AuthStateNotifier, UserModelBase?>(AuthStateNotifier.new);
 
-class UserMeNotifier extends Notifier<UserModelBase?> {
+class AuthStateNotifier extends Notifier<UserModelBase?> {
   late FlutterSecureStorage _storage;
 
   @override

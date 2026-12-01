@@ -8,7 +8,7 @@ import 'package:flutter_start_pack/common/const/colors.dart';
 
 /// Splash 화면
 /// 화면 자체는 UI 만 담당하고, 화면 전환은 RouterGuardProvider 가 담당한다.
-///   userMeProvider 초기화(getMe) 시 splashDuration(3초) 대기
+///   authStateProvider 초기화(getMe) 시 splashDuration(3초) 대기
 ///   → 로그인 정보 없음(null) → redirect '/login'
 ///
 /// 업데이트 확인(appUpdateProvider)이 끝날 때까지 Splash 에 머무르고,

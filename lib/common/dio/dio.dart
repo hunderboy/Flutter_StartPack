@@ -7,7 +7,7 @@ import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:flutter_start_pack/common/const/data.dart';
 import 'package:flutter_start_pack/common/error/app_exception.dart';
 import 'package:flutter_start_pack/common/storage/secure_storage.dart';
-import 'package:flutter_start_pack/user/provider/user_me_provider.dart';
+import 'package:flutter_start_pack/user/provider/auth_state_provider.dart';
 
 /// 공통 BaseOptions (기본 Dio / 토큰 재발급 Dio / 재전송 Dio 가 같은 설정을 공유한다)
 BaseOptions _baseOptions() => BaseOptions(
@@ -35,7 +35,7 @@ final dioProvider = Provider<Dio>((ref) {
     CustomInterceptor(
       storage: storage,
       onLogout: () async {
-        if (ref.mounted) await ref.read(userMeProvider.notifier).logout();
+        if (ref.mounted) await ref.read(authStateProvider.notifier).logout();
       },
     ),
   );

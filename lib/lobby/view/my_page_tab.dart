@@ -8,7 +8,7 @@ import 'package:flutter_start_pack/common/theme/theme_mode_provider.dart';
 import 'package:flutter_start_pack/common/view/notification_test_screen.dart';
 import 'package:flutter_start_pack/common/view/permission_test_screen.dart';
 import 'package:flutter_start_pack/user/model/user_model.dart';
-import 'package:flutter_start_pack/user/provider/user_me_provider.dart';
+import 'package:flutter_start_pack/user/provider/auth_state_provider.dart';
 import 'package:flutter_start_pack/l10n/l10n.dart';
 
 /// 마이 탭 : 로그인 유저 정보 + 로그아웃
@@ -17,7 +17,7 @@ class MyPageTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(userMeProvider);
+    final user = ref.watch(authStateProvider);
     final themeMode = ref.watch(themeModeProvider);
     final colors = context.colors;
     final l10n = context.l10n;
@@ -82,7 +82,7 @@ class MyPageTab extends ConsumerWidget {
             leading: Icon(Icons.logout_rounded, color: colors.danger),
             title: Text(l10n.myLogout, style: TextStyle(color: colors.danger)),
             // 상태만 null 로 변경하면 RouterGuardProvider 가 로그인 화면으로 이동시킨다.
-            onTap: () => ref.read(userMeProvider.notifier).logout(),
+            onTap: () => ref.read(authStateProvider.notifier).logout(),
           ),
         ],
       ),
