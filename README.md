@@ -23,6 +23,8 @@
 
 ## 시작하기
 
+> 새 프로젝트로 쓰려면 아래 ["새 프로젝트 시작하기"](#새-프로젝트-시작하기)를 먼저 보세요.
+
 Flutter 3.44 이상과 Dart 3.12 이상이 필요합니다. Android 빌드 설정은 Flutter 3.50.1 기준이며 Gradle 9.5.0, AGP 9.3.1의 Built-in Kotlin, JDK 17 이상을 사용합니다.
 
 ```bash
@@ -205,16 +207,81 @@ view_component/   # 해당 도메인 전용 UI 컴포넌트
 로그아웃 → null → /login
 ```
 
-## 새 프로젝트로 가져갈 때 할 일
+## 새 프로젝트 시작하기
 
-- [ ] `pubspec.yaml` 의 `name`, `description` 변경 (import 경로 `package:flutter_start_pack/` 일괄 변경)
-- [ ] Android `applicationId` / iOS Bundle Identifier, Flavor 별 앱 이름 변경 (위 "환경 분리" 참고)
-- [ ] `lib/common/const/env.dart` 의 Flavor 별 서버 주소 변경
-- [ ] `lib/common/error/app_exception.dart` 의 서버 에러 메세지 파싱(`_parseServerMessage`)을 서버 스펙에 맞게 수정
-- [ ] `lib/common/dio/dio.dart` 의 토큰 재발급 경로(`refreshPath`)와 응답 파싱을 서버 스펙에 맞게 수정
-- [ ] `lib/user/provider/auth_state_provider.dart` 의 자동 로그인(`getMe`), 소셜 로그인 TODO 채우기
-- [ ] `lib/common/pagination/` 의 응답 형식(`CursorPagination`)과 파라미터 이름(`PaginationParams`)을 서버 스펙에 맞게 수정
-- [ ] `lib/common/app_update/repository/app_version_repository.dart` 의 버전 API 경로와 응답 형식, `data.dart` 의 `appStoreId` 변경
-- [ ] 쓰지 않는 권한 삭제 (`AppPermission`, `AndroidManifest.xml`, `Info.plist`, `Podfile`), iOS 권한 사용 이유 문구 수정
-- [ ] `asset/app/` 의 아이콘 / 스플래시 이미지를 교체하고 생성 명령 실행
-- [ ] 사용하지 않는 샘플 정리 (`common/dio/sample/`, 알림 / 권한 테스트 화면)
+이 저장소는 GitHub 템플릿 저장소입니다. 아래 순서대로 내 프로젝트를 만듭니다.
+
+### 1. 템플릿으로 저장소 만들기
+
+1. 이 저장소 상단의 **Use this template → Create a new repository** 를 누릅니다.
+2. Owner, 저장소 이름, Public / Private 을 정하고 생성합니다.
+3. 만든 저장소를 clone 하고, 바꾸기 전에 한 번 실행해 정상 동작을 확인합니다.
+
+```bash
+flutter pub get
+flutter run
+```
+
+> 새 저장소에는 파일만 복사되고 커밋 이력은 없으며, 이 저장소와 연결되지 않습니다.
+> 저장소 이름은 바뀌지만 **코드 안의 패키지 이름과 앱 ID 는 그대로**이므로 아래 단계를 꼭 진행합니다.
+
+### 2. 프로젝트 이름 / 앱 ID 변경 (가장 먼저)
+
+모든 파일에 퍼져 있으므로 다른 작업보다 먼저 한 번에 바꿉니다.
+
+- [ ] `pubspec.yaml` 의 `name`, `description` 변경
+- [ ] `lib/`, `test/` 의 import 경로 `package:flutter_start_pack/` 일괄 변경
+- [ ] Android : `android/app/build.gradle.kts` 의 `namespace`, `applicationId`, Flavor 별 `app_name`
+- [ ] Android : `MainActivity.kt` 의 `package` 선언과 폴더 경로(`kotlin/com/example/flutter_start_pack/`) 변경
+- [ ] iOS : Xcode Runner 타겟 Build Settings 의 `PRODUCT_BUNDLE_IDENTIFIER`, `APP_DISPLAY_NAME` (Configuration 9개 모두)
+- [ ] iOS : `ios/Runner/Info.plist` 의 `CFBundleName`
+
+변경 후 남은 곳이 없는지 확인하고 다시 빌드합니다.
+
+```bash
+grep -rn "flutter_start_pack\|flutterStartPack\|Start Pack" .
+flutter clean && flutter pub get && (cd ios && pod install)
+flutter run --flavor dev
+```
+
+### 3. AI 지침 문서 수정
+
+`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `AI-Rules.md` 에는 "범용 템플릿으로 만든다"는 지침이 있습니다.
+그대로 두면 AI 도구가 앱 기능도 템플릿처럼 만들기 때문에, 프로젝트 이름과 앱 설명으로 바꿉니다. 이 README 도 새 앱에 맞게 고칩니다.
+
+### 4. 브랜딩
+
+- [ ] `asset/app/` 의 아이콘 / 스플래시 이미지 교체 (크기는 "앱 아이콘 / 네이티브 스플래시" 참고)
+- [ ] 스플래시 배경색 `#146EFF` 를 `flutter_native_splash.yaml` 과 `SplashScreen` 에서 같은 값으로 변경
+- [ ] `lib/common/theme/` 의 브랜드 컬러 변경
+- [ ] 생성 명령 실행 후, `project.pbxproj` 의 `ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS` 를 `YES` 로 되돌리기
+
+```bash
+dart run flutter_launcher_icons
+dart run flutter_native_splash:create
+```
+
+### 5. 권한 정리
+
+- [ ] 쓰지 않는 권한을 `AppPermission`, `AndroidManifest.xml`, `Info.plist`, `Podfile` 네 곳에서 모두 삭제 ("권한 처리" 참고)
+- [ ] 남긴 권한의 iOS 사용 이유 문구를 앱에 맞게 수정 후 `pod install`
+
+### 6. 서버 연동 (서버 스펙이 정해진 뒤)
+
+- [ ] `lib/common/const/env.dart` : Flavor 별 서버 주소
+- [ ] `lib/common/dio/dio.dart` : 토큰 재발급 경로(`refreshPath`)와 응답 파싱
+- [ ] `lib/common/error/app_exception.dart` : 서버 에러 메세지 파싱(`_parseServerMessage`)
+- [ ] `lib/user/provider/auth_state_provider.dart` : 자동 로그인(`getMe`), 소셜 로그인 TODO
+- [ ] `lib/common/pagination/` : 응답 형식(`CursorPagination`), 파라미터 이름(`PaginationParams`)
+- [ ] `lib/common/app_update/repository/app_version_repository.dart` : 버전 API 경로와 응답 형식
+
+모델 / Repository 를 수정한 뒤에는 `dart run build_runner build --delete-conflicting-outputs` 를 실행합니다.
+
+### 7. 샘플 정리와 마무리
+
+- [ ] 샘플 삭제 : `common/dio/sample/`, 알림 / 권한 테스트 화면과 연결된 라우트, `data.dart` 의 `sampleServerIP`
+  - `test/common/route/router_guard_test.dart` 가 샘플을 사용하므로 테스트도 함께 수정
+- [ ] `lib/l10n/*.arb` 의 문구 변경 후 `flutter gen-l10n`
+- [ ] `pubspec.yaml` 의 `version` 설정
+- [ ] 앱스토어 등록 후 `lib/common/const/data.dart` 의 `appStoreId` 변경
+- [ ] `flutter test` 통과 확인 후 첫 커밋
