@@ -2,6 +2,8 @@
 
 새 Flutter 프로젝트를 시작할 때 매번 만드는 기본 구조(상태관리[riverpod], 라우팅, 네트워크, 로그인 흐름, 테마, 알림)를 미리 갖춰둔 스타트 팩입니다.
 
+<a href="https://www.mangomarket.ai.kr/service/flutterpack?ref=flutterpack&src=badge" target="_blank" rel="noopener"><img src="https://www.mangomarket.ai.krhttps://storage.googleapis.com/mango-verified-img/assets/img/bm/badge-light.svg" alt="Flutter StartPack - 검은망고 등록 서비스" width="220" height="48" /></a>
+
 ## 포함된 기능
 
 | 영역 | 사용 기술 | 내용 |
