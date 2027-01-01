@@ -26,5 +26,4 @@ const _$SocialLoginTypeEnumMap = {
   SocialLoginType.google: 'google',
   SocialLoginType.apple: 'apple',
   SocialLoginType.kakao: 'kakao',
-  SocialLoginType.naver: 'naver',
 };

@@ -10,7 +10,7 @@ import 'package:flutter_start_pack/user/model/user_model.dart';
 import 'package:flutter_start_pack/user/provider/auth_state_provider.dart';
 import 'package:flutter_start_pack/user/view_component/ui_social_login_screen/social_login_button.dart';
 
-/// 소셜 로그인 화면 (구글 / 애플 / 카카오 / 네이버)
+/// 소셜 로그인 화면 (구글 / 애플 / 카카오)
 /// 로그인 성공 시 authStateProvider 상태가 UserModel 로 변경되고,
 /// RouterGuardProvider 가 이를 감지하여 Lobby 화면으로 이동시킨다.
 class SocialLoginScreen extends ConsumerWidget {
@@ -106,16 +106,6 @@ class SocialLoginScreen extends ConsumerWidget {
                 backgroundColor: AppColor.Kakao_Yellow,
                 textColor: AppColor.Grey_100,
                 onPressed: () => notifier.socialLogin(SocialLoginType.kakao),
-              ),
-
-              /// 네이버
-              SocialLoginButton(
-                key: const Key('naver_login_button'),
-                text: '네이버로 시작하기',
-                logoAssetPath: 'asset/svg/logo/logo_naver.svg',
-                backgroundColor: AppColor.Naver_Green,
-                textColor: Colors.white,
-                onPressed: () => notifier.socialLogin(SocialLoginType.naver),
               ),
 
               const SizedBox(height: 24),

@@ -7,7 +7,6 @@ import 'package:flutter_start_pack/user/login_service/apple_login_service.dart';
 import 'package:flutter_start_pack/user/login_service/fake_login.dart';
 import 'package:flutter_start_pack/user/login_service/google_login_service.dart';
 import 'package:flutter_start_pack/user/login_service/kakao_login_service.dart';
-import 'package:flutter_start_pack/user/login_service/naver_login_service.dart';
 import 'package:flutter_start_pack/user/login_service/social_login_service.dart';
 import 'package:flutter_start_pack/user/model/user_model.dart';
 import 'package:flutter_start_pack/user/repository/auth_repository.dart';
@@ -23,7 +22,6 @@ final socialLoginServiceProvider = Provider.family<SocialLoginService, SocialLog
     SocialLoginType.google => GoogleLoginService(),
     SocialLoginType.apple => AppleLoginService(),
     SocialLoginType.kakao => KakaoLoginService(),
-    SocialLoginType.naver => NaverLoginService(),
   };
 });
 

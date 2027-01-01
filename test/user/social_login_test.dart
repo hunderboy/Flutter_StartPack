@@ -9,7 +9,6 @@ import 'package:flutter_start_pack/common/theme/app_theme.dart';
 import 'package:flutter_start_pack/user/login_service/apple_login_service.dart';
 import 'package:flutter_start_pack/user/login_service/google_login_service.dart';
 import 'package:flutter_start_pack/user/login_service/kakao_login_service.dart';
-import 'package:flutter_start_pack/user/login_service/naver_login_service.dart';
 import 'package:flutter_start_pack/user/login_service/social_login_service.dart';
 import 'package:flutter_start_pack/user/model/login_response.dart';
 import 'package:flutter_start_pack/user/model/user_model.dart';
@@ -150,7 +149,7 @@ void main() {
       return container;
     }
 
-    test('켜져 있으면 키와 서버 없이 네 가지 모두 로그인된다', () async {
+    test('켜져 있으면 키와 서버 없이 세 가지 모두 로그인된다', () async {
       final ref = container(fake: true);
 
       for (final type in SocialLoginType.values) {
@@ -167,7 +166,6 @@ void main() {
       expect(ref.read(socialLoginServiceProvider(SocialLoginType.google)), isA<GoogleLoginService>());
       expect(ref.read(socialLoginServiceProvider(SocialLoginType.apple)), isA<AppleLoginService>());
       expect(ref.read(socialLoginServiceProvider(SocialLoginType.kakao)), isA<KakaoLoginService>());
-      expect(ref.read(socialLoginServiceProvider(SocialLoginType.naver)), isA<NaverLoginService>());
       expect(ref.read(authRepositoryProvider), isA<AuthRepository>());
     });
   });

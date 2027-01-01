@@ -45,7 +45,7 @@ class AuthStateNotifier extends Notifier<UserModelBase?> {
     state = null; // 로그인 정보 없음 → 로그인 화면으로 이동
   }
 
-  /// 소셜 로그인 (구글 / 애플 / 카카오 / 네이버 공통) ------------------------------------
+  /// 소셜 로그인 (구글 / 애플 / 카카오 공통) ------------------------------------
   /// 플랫폼마다 다른 토큰 획득은 SocialLoginService 가 맡고, 이후 과정은 모두 같다.
   Future<bool> socialLogin(SocialLoginType type) async {
     final operationRef = ref;

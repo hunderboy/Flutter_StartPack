@@ -1,4 +1,4 @@
-# 네이버 / 구글 로그인 SDK 가 iOS 15 이상을 요구한다.
+# 구글 로그인 SDK 가 iOS 15 이상을 요구한다.
 platform :ios, '15.0'
 
 # CocoaPods analytics sends network stats synchronously affecting flutter build latency.

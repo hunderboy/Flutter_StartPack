@@ -17,7 +17,7 @@ class UserModelError extends UserModelBase {
 class UserModelLoading extends UserModelBase {}
 
 /// 소셜 로그인 종류
-enum SocialLoginType { google, apple, kakao, naver }
+enum SocialLoginType { google, apple, kakao }
 
 @JsonSerializable()
 class UserModel extends UserModelBase {

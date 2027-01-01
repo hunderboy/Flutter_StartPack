@@ -9,7 +9,7 @@ part 'auth_repository.g.dart';
 /// 서버 로그인 / 내정보 요청
 abstract interface class IAuthRepository {
   /// 플랫폼 토큰([token])을 서버에 보내 서비스 토큰을 받는다.
-  /// [type] : SocialLoginType 의 name (google / apple / kakao / naver)
+  /// [type] : SocialLoginType 의 name (google / apple / kakao)
   Future<LoginResponse> login(String type, String token);
 
   Future<UserModel> getMe();

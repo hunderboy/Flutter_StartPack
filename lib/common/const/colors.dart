@@ -32,7 +32,6 @@ class AppColor {
 
   /// Social Login
   static const Kakao_Yellow = Color(0xFFFEE500);
-  static const Naver_Green = Color(0xFF03C75A);
   static const Apple_Black = Color(0xFF000000);
   static const Google_White = Color(0xFFFFFFFF);
 }

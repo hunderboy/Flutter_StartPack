@@ -16,7 +16,7 @@
 ## 프로젝트 개요
 Flutter Start Pack은 새 Flutter 앱을 시작할 때 매번 만드는 기본 구조를 미리 갖춰둔 스타트 팩입니다(패키지 이름 `flutter_start_pack`, 버전은 `pubspec.yaml`의 `version` 참고). 특정 서비스 앱이 아니라 템플릿이므로, 새 기능은 다른 프로젝트에서도 그대로 쓸 수 있게 범용으로 만듭니다.
 
-- 로그인 흐름: 구글 / 애플 / 카카오 / 네이버 SDK 로그인과 상태 전환(키와 서버를 연결하기 전에는 Fake 로그인)
+- 로그인 흐름: 구글 / 애플 / 카카오 SDK 로그인과 상태 전환(키와 서버를 연결하기 전에는 Fake 로그인)
 - 로그인 상태에 따른 Splash → Login → Lobby 자동 화면 전환(RouterGuard)
 - Dio + Retrofit 네트워크, 토큰 자동 주입, 401 시 토큰 재발급 후 재전송(동시 요청 대응)
 - 공통 에러 처리(`AppException`)와 네트워크 끊김 배너(connectivity_plus)
@@ -99,7 +99,6 @@ lib/
   - `null`: 로그아웃, `UserModelLoading`: Splash 또는 로그인 처리 중, `UserModelError`: 실패, `UserModel`: 로그인 완료
   - `UserModelBase`는 sealed class입니다. 새 상태 모델도 sealed class + switch 패턴을 사용합니다.
 - 소셜 로그인은 `socialLogin(SocialLoginType)` 하나로 처리합니다. SDK 호출과 취소 신호 처리는 `lib/user/login_service/`의 `SocialLoginService` 구현체가 맡고, 취소는 `CancelledException`, 그 밖의 오류는 SDK 예외를 그대로 던집니다.
-- `flutter_naver_login` 2.2.0이 Built-in Kotlin을 지원하지 않아 `android/gradle.properties`의 `android.builtInKotlin`을 `false`로 둡니다. 지원 버전이 나오기 전에는 `true`로 바꾸지 마세요.
 - `Env.useFakeLogin`(기본 켜짐, prod는 항상 꺼짐)이면 가짜 SDK와 서버를 씁니다. 실제 로그인은 `--dart-define=FAKE_LOGIN=false`로 확인합니다. 키와 네이티브 설정 위치는 `README.md`의 "소셜 로그인"을 참고합니다.
 
 ### 라우팅

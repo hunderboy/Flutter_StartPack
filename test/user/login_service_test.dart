@@ -7,7 +7,6 @@ import 'package:flutter_start_pack/common/error/app_exception.dart';
 import 'package:flutter_start_pack/user/login_service/apple_login_service.dart';
 import 'package:flutter_start_pack/user/login_service/google_login_service.dart';
 import 'package:flutter_start_pack/user/login_service/kakao_login_service.dart';
-import 'package:flutter_start_pack/user/login_service/naver_login_service.dart';
 
 class FakeGoogleSignIn extends Fake implements GoogleSignIn {
   FakeGoogleSignIn({this.idToken, this.error, this.initializeFailures = 0});
@@ -196,49 +195,6 @@ void main() {
       final api = FakeKakaoUserApi(accountError: PlatformException(code: 'ERROR'));
 
       await expectLater(service(api, talkInstalled: false).getToken(), throwsA(isA<PlatformException>()));
-    });
-  });
-
-  group('NaverLoginService', () {
-    void mockNaver(Map<String, Object?> login, {String? accessToken}) => mockChannel('flutter_naver_login', {
-      'logIn': () => login,
-      'getCurrentAccessToken': () => {
-        'status': 'loggedin',
-        'accessToken': accessToken == null ? null : {'accessToken': accessToken},
-      },
-    });
-
-    test('accessToken 을 반환한다', () async {
-      mockNaver({'status': 'loggedin'}, accessToken: 'naver-token');
-
-      expect(await NaverLoginService().getToken(), 'naver-token');
-    });
-
-    // Android 는 loggedOut 상태로, iOS 는 에러 문구로 취소를 알려준다
-    for (final (platform, result) in [
-      ('Android', {'status': 'loggedout'}),
-      ('iOS', {'status': 'error', 'errorMessage': 'User canceled the request.'}),
-    ]) {
-      test('$platform: 로그인 창을 닫으면 취소 예외를 던진다', () async {
-        mockNaver(result);
-
-        await expectLater(NaverLoginService().getToken(), throwsCancelled);
-      });
-    }
-
-    test('취소가 아닌 오류는 원인 문구와 함께 실패한다', () async {
-      mockNaver({'status': 'error', 'errorMessage': 'Network error.'});
-
-      await expectLater(
-        NaverLoginService().getToken(),
-        throwsA(isA<UnknownException>().having((e) => '${e.cause}', 'cause', contains('Network error.'))),
-      );
-    });
-
-    test('accessToken 이 없으면 실패한다', () async {
-      mockNaver({'status': 'loggedin'});
-
-      await expectLater(NaverLoginService().getToken(), throwsA(isA<UnknownException>()));
     });
   });
 }

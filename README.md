@@ -12,7 +12,7 @@
 | 라우팅 | go_router | 로그인 상태에 따라 Splash / Login / Lobby 자동 전환 (RouterGuard) |
 | 네트워크 | dio + retrofit + json_serializable | 토큰 자동 주입, 401 시 토큰 재발급 후 재전송 (동시 요청 대응) |
 | 저장소 | flutter_secure_storage | 토큰 / 테마 설정 저장 |
-| 로그인 | google_sign_in, sign_in_with_apple, kakao_flutter_sdk_user, flutter_naver_login | 구글 / 애플 / 카카오 / 네이버 로그인 (키와 서버를 연결하기 전에는 Fake 로그인으로 동작) |
+| 로그인 | google_sign_in, sign_in_with_apple, kakao_flutter_sdk_user | 구글 / 애플 / 카카오 로그인 (키와 서버를 연결하기 전에는 Fake 로그인으로 동작) |
 | 테마 | Material 3 + ThemeExtension | 라이트 / 다크 / 시스템 전환, `context.colors.xxx` |
 | 알림 | flutter_local_notifications | 즉시 / 예약 알림, 알림 탭 시 payload 경로로 이동 |
 | 환경 분리 | Flavor (dev / staging / prod) | 환경별 앱 이름, 번들 ID, 서버 주소 분리 (한 기기에 동시 설치 가능) |
@@ -161,7 +161,7 @@ SocialLoginService.getToken()   플랫폼 SDK 로그인 → 플랫폼 토큰
 ```
 
 - 코드는 `lib/user/` 에 있습니다. (`lib/user/README.md` 참고)
-- **Fake 로그인** : 기본값은 가짜 로그인이라 키와 서버 없이 네 버튼 모두 1초 뒤 더미 유저로 로그인됩니다. prod 에서는 항상 실제 로그인을 사용합니다.
+- **Fake 로그인** : 기본값은 가짜 로그인이라 키와 서버 없이 세 버튼 모두 1초 뒤 더미 유저로 로그인됩니다. prod 에서는 항상 실제 로그인을 사용합니다.
 - 실제 로그인을 확인하려면 아래 키를 넣고 이렇게 실행합니다.
 
 ```bash
@@ -173,12 +173,9 @@ flutter run --dart-define=FAKE_LOGIN=false
 | 구글 | idToken | `googleServerClientId` (웹 유형 클라이언트 ID) | 콘솔에 패키지 이름과 SHA-1 등록 | `GIDClientID`, URL Scheme(거꾸로 쓴 클라이언트 ID) |
 | 애플 | identityToken | `appleServiceId`, `appleRedirectPath` (Android 용) | 서버가 결과를 `signinwithapple://callback` 으로 돌려줘야 함 | App ID 에 Sign in with Apple 켜기 (`Runner.entitlements`) |
 | 카카오 | accessToken | `kakaoNativeAppKey` | `build.gradle.kts` 의 `kakaoNativeAppKey`, 콘솔에 키 해시 등록 | URL Scheme `kakao{네이티브 앱 키}` |
-| 네이버 | accessToken | (없음) | `build.gradle.kts` 의 `naver_client_id`, `naver_client_secret` | `NidClientID`, `NidClientSecret`, `NidUrlScheme`, URL Scheme |
 
 - Flavor 마다 앱 ID 가 다르므로 각 콘솔에 `.dev`, `.staging` 앱 ID 도 등록합니다.
-- `flutter_naver_login` 2.2.0 이 Built-in Kotlin 을 아직 지원하지 않아 `android/gradle.properties` 의 `android.builtInKotlin` 을 `false` 로 둡니다. 지원 버전이 나오거나 네이버 로그인을 지우면 `true` 로 되돌리고 `settings.gradle.kts` 의 Kotlin 플러그인 줄을 삭제합니다.
-- 구글과 네이버 SDK 때문에 iOS 최소 버전은 15.0 입니다.
-- 네이버 Client Secret 은 SDK 가 앱 안에 넣도록 요구합니다. 앱에서 꺼내 볼 수 있는 값이므로 서버 전용 비밀 키와 같은 값을 쓰지 마세요.
+- 구글 SDK 때문에 iOS 최소 버전은 15.0 입니다.
 - `Runner.entitlements` 의 Sign in with Apple 은 유료 Apple Developer 계정이 필요합니다. 무료 계정으로 실기기에 설치하려면 Xcode 의 Signing & Capabilities 에서 잠시 지웁니다.
 - 쓰지 않는 소셜은 `SocialLoginType`, 해당 `LoginService`, 로그인 버튼, 패키지, 위 네이티브 설정을 함께 지웁니다.
 

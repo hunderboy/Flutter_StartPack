@@ -1,6 +1,6 @@
 # User 도메인 설명
 
-소셜 로그인(구글 / 애플 / 카카오 / 네이버)과 로그인 상태를 담당합니다.
+소셜 로그인(구글 / 애플 / 카카오)과 로그인 상태를 담당합니다.
 
 ## 상태 관리 구조
 
@@ -13,7 +13,7 @@
 
 ## 로그인 흐름
 
-네 가지 소셜 모두 `authStateProvider` 의 `socialLogin(type)` 하나로 처리합니다.
+세 가지 소셜 모두 `authStateProvider` 의 `socialLogin(type)` 하나로 처리합니다.
 플랫폼마다 다른 부분(SDK 호출, 취소 신호)만 `SocialLoginService` 구현체가 맡습니다.
 
 ```
@@ -41,7 +41,7 @@ socialLoginServiceProvider(type).getToken()   → 플랫폼 토큰
 
 ```
 user/
-├── login_service/      # SocialLoginService 와 구글 / 애플 / 카카오 / 네이버 구현체, Fake 로그인
+├── login_service/      # SocialLoginService 와 구글 / 애플 / 카카오 구현체, Fake 로그인
 ├── model/              # UserModel (sealed UserModelBase), LoginResponse
 ├── provider/           # authStateProvider, socialLoginServiceProvider, authRepositoryProvider
 ├── repository/         # AuthRepository (서버 로그인 / 내정보)
