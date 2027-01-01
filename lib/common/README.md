@@ -174,7 +174,7 @@ common/
 ├── storage/            # SecureStorage
 ├── theme/              # 라이트/다크 테마
 │   ├── app_colors.dart #   의미 기반 컬러 (ThemeExtension) : context.colors.xxx
-│   ├── app_theme.dart  #   AppTheme.light / AppTheme.dark
+│   ├── app_theme.dart  #   AppTheme.light / AppTheme.dark (기본 서체 Pretendard)
 │   └── theme_mode_provider.dart # 시스템/라이트/다크 전환 + 저장
 ├── view/               # SplashScreen, NotificationTestScreen, PermissionTestScreen
 └── view_component/     # 공통 UI 컴포넌트 (SnackBar, showErrorSnackBar, OfflineBanner 등)

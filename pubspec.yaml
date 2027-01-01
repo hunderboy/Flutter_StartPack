@@ -78,3 +78,20 @@ flutter:
 
   assets:
     - asset/svg/logo/
+
+  # 기본 서체 Pretendard v1.3.9 (AppTheme 의 fontFamily)
+  fonts:
+    - family: Pretendard
+      fonts:
+        - asset: asset/fonts/Pretendard-Regular.otf
+          weight: 400
+        - asset: asset/fonts/Pretendard-Medium.otf
+          weight: 500
+        - asset: asset/fonts/Pretendard-SemiBold.otf
+          weight: 600
+        - asset: asset/fonts/Pretendard-Bold.otf
+          weight: 700
+
+  # 앱의 오픈소스 라이선스 목록에 포함 (SIL OFL 1.1)
+  licenses:
+    - asset/fonts/LICENSE.txt

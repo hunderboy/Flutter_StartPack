@@ -13,7 +13,7 @@
 | 네트워크 | dio + retrofit + json_serializable | 토큰 자동 주입, 401 시 토큰 재발급 후 재전송 (동시 요청 대응) |
 | 저장소 | flutter_secure_storage | 토큰 / 테마 설정 저장 |
 | 로그인 | google_sign_in, sign_in_with_apple, kakao_flutter_sdk_user | 구글 / 애플 / 카카오 로그인 (키와 서버를 연결하기 전에는 Fake 로그인으로 동작) |
-| 테마 | Material 3 + ThemeExtension | 라이트 / 다크 / 시스템 전환, `context.colors.xxx` |
+| 테마 | Material 3 + ThemeExtension | 라이트 / 다크 / 시스템 전환, `context.colors.xxx`, 기본 서체 Pretendard |
 | 알림 | flutter_local_notifications | 즉시 / 예약 알림, 알림 탭 시 payload 경로로 이동 |
 | 환경 분리 | Flavor (dev / staging / prod) | 환경별 앱 이름, 번들 ID, 서버 주소 분리 (한 기기에 동시 설치 가능) |
 | 에러 처리 | AppException + connectivity_plus | 에러 종류별 공통 문구, 네트워크 끊김 배너 |
@@ -201,6 +201,7 @@ flutter test
 | `test/common/pagination/pagination_test.dart` | 커서로 다음 페이지 이어 붙이기, 중복 요청 방지, 실패 / 새로고침, 무한스크롤 위젯 |
 | `test/common/app_update/` | 버전 비교, 강제 / 권장 / 없음 판단, "나중에" 저장, 확인 실패 시 진행 |
 | `test/common/permission/permission_request_test.dart` | 권한 상태별 흐름 (설명 다이얼로그, OS 요청, 설정 이동, 취소) |
+| `test/common/theme/app_theme_test.dart` | 기본 서체 Pretendard 적용, 4가지 굵기 포함 |
 | `test/user/` | 소셜 로그인 성공 / 취소 / 실패, 토큰 저장과 삭제, SDK 별 취소 신호, 로그인 API 경로, 로그인 버튼 |
 
 ## 폴더 구조
@@ -283,6 +284,7 @@ flutter run --flavor dev
 - [ ] `asset/app/` 의 아이콘 / 스플래시 이미지 교체 (크기는 "앱 아이콘 / 네이티브 스플래시" 참고)
 - [ ] 스플래시 배경색 `#146EFF` 를 `flutter_native_splash.yaml` 과 `SplashScreen` 에서 같은 값으로 변경
 - [ ] `lib/common/theme/` 의 브랜드 컬러 변경
+- [ ] 서체를 바꾸려면 `asset/fonts/`, `pubspec.yaml` 의 `fonts` / `licenses`, `AppTheme` 의 `fontFamily` 를 함께 변경
 - [ ] 생성 명령 실행 후, `project.pbxproj` 의 `ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS` 를 `YES` 로 되돌리기
 
 ```bash

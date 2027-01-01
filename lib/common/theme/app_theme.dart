@@ -28,6 +28,7 @@ class AppTheme {
 
     return ThemeData(
       brightness: brightness,
+      fontFamily: 'Pretendard',
       colorScheme: colorScheme,
       scaffoldBackgroundColor: colors.background,
       appBarTheme: AppBarTheme(

@@ -131,6 +131,7 @@ lib/
 
 ### 테마 / 문구
 - 테마: `lib/common/theme/`의 `AppTheme.light` / `AppTheme.dark`(Material 3), 색은 ThemeExtension인 `context.colors.xxx`로 씁니다. 하드코딩한 색 대신 의미 기반 컬러를 추가하세요. 전환과 저장은 `themeModeProvider`가 합니다.
+- 서체: Pretendard(`asset/fonts/`, 400 / 500 / 600 / 700)가 `AppTheme`의 `fontFamily`로 전체에 적용됩니다. 위젯마다 `fontFamily`를 지정하지 마세요. 굵기를 추가하면 `pubspec.yaml`의 `fonts`에도 등록합니다.
 - 문구: 한국어 전용이며 화면에 한국어 문구를 직접 씁니다. 다국어(ARB, `context.l10n`)는 해외 배포가 필요한 프로젝트에서 직접 적용하므로 요청 없이 추가하지 마세요(방법은 `README.md`의 "해외 배포 시 다국어 적용").
 - `main.dart`의 `supportedLocales`는 `ko`로 고정합니다. `flutter_localizations`는 날짜 선택기 같은 Flutter 기본 UI를 한국어로 표시하는 데 필요하니 지우지 마세요.
 
@@ -187,6 +188,7 @@ lib/
 - `test/common/pagination/pagination_test.dart`: 커서로 다음 페이지 이어 붙이기, 중복 요청 방지, 실패 / 새로고침, 무한스크롤 위젯
 - `test/common/app_update/`: 버전 비교, 강제 / 권장 / 없음 판단, "나중에" 저장, 확인 실패 시 진행
 - `test/common/permission/permission_request_test.dart`: 권한 상태별 흐름(설명 다이얼로그, OS 요청, 설정 이동, 취소)
+- `test/common/theme/app_theme_test.dart`: 기본 서체 Pretendard 적용, 4가지 굵기 포함
 - `test/user/`: 소셜 로그인 성공 / 취소 / 실패, 토큰 저장과 삭제, SDK별 취소 신호, 로그인 API 경로, 로그인 버튼
 - 프로바이더는 `ProviderContainer`/`ProviderScope`의 `overrides`(`overrideWith`, `overrideWithValue`)로 가짜 객체를 넣어 테스트합니다. 목 라이브러리는 쓰지 않습니다.
 - `context.colors`를 쓰는 위젯을 테스트할 때는 `MaterialApp`에 `theme: AppTheme.light`를 넣어야 합니다.
