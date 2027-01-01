@@ -4,7 +4,6 @@ import 'package:permission_handler/permission_handler.dart';
 
 import 'package:flutter_start_pack/common/permission/app_permission.dart';
 import 'package:flutter_start_pack/common/permission/permission_service.dart';
-import 'package:flutter_start_pack/l10n/l10n.dart';
 
 /// 권한이 필요한 기능을 쓰기 직전에 호출한다. 허용되면 true.
 ///
@@ -67,16 +66,15 @@ Future<bool> requestAppPermission(
 
 /// OS 팝업 전에 권한이 왜 필요한지 설명 (계속 / 취소)
 Future<bool> _showRationaleDialog(BuildContext context, AppPermission appPermission, String rationale) async {
-  final l10n = context.l10n;
   final result = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
       icon: Icon(appPermission.icon),
-      title: Text(l10n.permissionRationaleTitle(appPermission.label(l10n))),
+      title: Text('${appPermission.label} 권한이 필요해요'),
       content: Text(rationale),
       actions: [
-        TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(l10n.commonCancel)),
-        FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(l10n.permissionContinue)),
+        TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text('취소')),
+        FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text('계속')),
       ],
     ),
   );
@@ -85,17 +83,16 @@ Future<bool> _showRationaleDialog(BuildContext context, AppPermission appPermiss
 
 /// 권한이 꺼져 있어 앱에서 다시 물어볼 수 없을 때 설정 화면으로 안내 (설정으로 이동 / 취소)
 Future<bool> _showSettingsDialog(BuildContext context, AppPermission appPermission) async {
-  final l10n = context.l10n;
-  final label = appPermission.label(l10n);
+  final label = appPermission.label;
   final result = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
       icon: Icon(appPermission.icon),
-      title: Text(l10n.permissionSettingsTitle(label)),
-      content: Text(l10n.permissionSettingsMessage(label)),
+      title: Text('$label 권한이 꺼져 있어요'),
+      content: Text('이 기능을 쓰려면 설정에서 $label 권한을 허용해 주세요.'),
       actions: [
-        TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(l10n.commonCancel)),
-        FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(l10n.permissionOpenSettings)),
+        TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text('취소')),
+        FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text('설정으로 이동')),
       ],
     ),
   );

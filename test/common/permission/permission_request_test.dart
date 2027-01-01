@@ -7,7 +7,6 @@ import 'package:flutter_start_pack/common/permission/app_permission.dart';
 import 'package:flutter_start_pack/common/permission/permission_request.dart';
 import 'package:flutter_start_pack/common/permission/permission_service.dart';
 import 'package:flutter_start_pack/common/theme/app_theme.dart';
-import 'package:flutter_start_pack/l10n/l10n.dart';
 
 /// OS 팝업 없이 권한 상태와 요청 결과를 정할 수 있는 가짜 서비스
 class FakePermissionService implements PermissionService {
@@ -47,9 +46,6 @@ void main() {
         overrides: [permissionServiceProvider.overrideWithValue(service)],
         child: MaterialApp(
           theme: AppTheme.light,
-          locale: const Locale('ko'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
           home: Consumer(
             builder: (context, ref, _) => Scaffold(
               body: TextButton(

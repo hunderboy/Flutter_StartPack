@@ -5,7 +5,6 @@ import 'package:flutter_start_pack/common/dio/sample/sample_post_pagination.dart
 import 'package:flutter_start_pack/common/layout/default_layout.dart';
 import 'package:flutter_start_pack/common/pagination/view/pagination_list_view.dart';
 import 'package:flutter_start_pack/common/theme/app_colors.dart';
-import 'package:flutter_start_pack/l10n/l10n.dart';
 
 /// 홈 탭
 /// 공통 페이지네이션(PaginationListView) 사용 예시 : 샘플 게시글을 20개씩 무한스크롤로 불러온다.
@@ -15,7 +14,7 @@ class HomeTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultLayout(
-      title: context.l10n.tabHome,
+      title: '홈',
       body: PaginationListView<SamplePostModel>(
         provider: samplePostPaginationProvider,
         separatorBuilder: (_, _) => const Divider(height: 1),

@@ -9,7 +9,6 @@ import 'package:flutter_start_pack/common/view_component/toast/custom_snack_bar.
 import 'package:flutter_start_pack/user/model/user_model.dart';
 import 'package:flutter_start_pack/user/provider/auth_state_provider.dart';
 import 'package:flutter_start_pack/user/view_component/ui_social_login_screen/social_login_button.dart';
-import 'package:flutter_start_pack/l10n/l10n.dart';
 
 /// 소셜 로그인 화면 (구글 / 애플 / 카카오 / 네이버)
 /// 로그인 성공 시 authStateProvider 상태가 UserModel 로 변경되고,
@@ -23,12 +22,11 @@ class SocialLoginScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authStateProvider);
     final notifier = ref.read(authStateProvider.notifier);
-    final l10n = context.l10n;
 
     /// 로그인 실패 시 SnackBar 표시
     ref.listen<UserModelBase?>(authStateProvider, (previous, next) {
       if (next is UserModelError) {
-        showCustomSnackBar(context, l10n.loginFailed, SnackBarType.negative);
+        showCustomSnackBar(context, '로그인에 실패했습니다.', SnackBarType.negative);
       }
     });
 
@@ -67,7 +65,7 @@ class SocialLoginScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      l10n.loginSubtitle,
+                      '소셜 계정으로 간편하게 시작하세요.',
                       style: TextStyle(fontSize: 14, color: colors.textSecondary),
                     ),
                   ],
@@ -80,7 +78,7 @@ class SocialLoginScreen extends ConsumerWidget {
               /// 구글
               SocialLoginButton(
                 key: const Key('google_login_button'),
-                text: l10n.loginWithGoogle,
+                text: 'Google로 시작하기',
                 logoAssetPath: 'asset/svg/logo/logo_google.svg',
                 backgroundColor: AppColor.Google_White,
                 textColor: AppColor.Grey_100,
@@ -91,7 +89,7 @@ class SocialLoginScreen extends ConsumerWidget {
               /// 애플 : 다크 테마에서는 검은 배경과 구분되도록 테두리 추가
               SocialLoginButton(
                 key: const Key('apple_login_button'),
-                text: l10n.loginWithApple,
+                text: 'Apple로 시작하기',
                 logoAssetPath: 'asset/svg/logo/logo_apple.svg',
                 backgroundColor: AppColor.Apple_Black,
                 textColor: Colors.white,
@@ -103,7 +101,7 @@ class SocialLoginScreen extends ConsumerWidget {
               /// 카카오
               SocialLoginButton(
                 key: const Key('kakao_login_button'),
-                text: l10n.loginWithKakao,
+                text: '카카오로 시작하기',
                 logoAssetPath: 'asset/svg/logo/logo_kakao.svg',
                 backgroundColor: AppColor.Kakao_Yellow,
                 textColor: AppColor.Grey_100,
@@ -113,7 +111,7 @@ class SocialLoginScreen extends ConsumerWidget {
               /// 네이버
               SocialLoginButton(
                 key: const Key('naver_login_button'),
-                text: l10n.loginWithNaver,
+                text: '네이버로 시작하기',
                 logoAssetPath: 'asset/svg/logo/logo_naver.svg',
                 backgroundColor: AppColor.Naver_Green,
                 textColor: Colors.white,

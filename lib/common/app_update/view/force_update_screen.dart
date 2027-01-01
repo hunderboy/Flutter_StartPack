@@ -5,7 +5,6 @@ import 'package:flutter_start_pack/common/app_update/model/app_update_status.dar
 import 'package:flutter_start_pack/common/app_update/provider/app_update_provider.dart';
 import 'package:flutter_start_pack/common/const/colors.dart';
 import 'package:flutter_start_pack/common/theme/app_colors.dart';
-import 'package:flutter_start_pack/l10n/l10n.dart';
 
 /// 강제 업데이트 화면
 /// appUpdateProvider 가 AppUpdateRequired 이면 RouterGuard 가 이 화면으로 보내고, 다른 화면으로는 갈 수 없다.
@@ -18,7 +17,6 @@ class ForceUpdateScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final status = ref.watch(appUpdateProvider);
-    final l10n = context.l10n;
     final colors = context.colors;
 
     return PopScope(
@@ -33,20 +31,20 @@ class ForceUpdateScreen extends ConsumerWidget {
                 const Icon(Icons.system_update_rounded, size: 80, color: AppColor.Primary),
                 const SizedBox(height: 24),
                 Text(
-                  l10n.updateRequiredTitle,
+                  '업데이트가 필요해요',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: colors.textPrimary),
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  l10n.updateRequiredMessage,
+                  '지금 버전은 더 이상 사용할 수 없어요.\n스토어에서 최신 버전으로 업데이트해 주세요.',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 15, height: 1.5, color: colors.textSecondary),
                 ),
                 if (status is AppUpdateRequired) ...[
                   const SizedBox(height: 16),
                   Text(
-                    l10n.updateVersionInfo(status.currentVersion, status.info.minVersion),
+                    '현재 버전 ${status.currentVersion} · 필요한 버전 ${status.info.minVersion} 이상',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 13, color: colors.textTertiary),
                   ),
@@ -57,7 +55,7 @@ class ForceUpdateScreen extends ConsumerWidget {
                   height: 52,
                   child: FilledButton(
                     onPressed: () => ref.read(appUpdateProvider.notifier).openStore(),
-                    child: Text(l10n.updateNow),
+                    child: Text('업데이트'),
                   ),
                 ),
               ],

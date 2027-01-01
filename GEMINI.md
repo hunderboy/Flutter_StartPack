@@ -21,7 +21,7 @@ Flutter Start Pack은 새 Flutter 앱을 시작할 때 매번 만드는 기본 �
 - Dio + Retrofit 네트워크, 토큰 자동 주입, 401 시 토큰 재발급 후 재전송(동시 요청 대응)
 - 공통 에러 처리(`AppException`)와 네트워크 끊김 배너(connectivity_plus)
 - 커서 기반 페이지네이션(`PaginationNotifier` + `PaginationListView` 무한스크롤)
-- 라이트 / 다크 / 시스템 테마, 다국어(한국어 / 영어, ARB)
+- 라이트 / 다크 / 시스템 테마
 - 로컬 알림(즉시 / 예약, 알림 탭 시 payload 경로로 이동)
 - Flavor(dev / staging / prod) 환경 분리, 앱 아이콘과 네이티브 스플래시
 - 강제 / 권장 업데이트 체크(앱 시작 시 최소 / 최신 버전 비교)
@@ -42,9 +42,6 @@ flutter run --dart-define=SERVER_URL=http://10.0.2.2:3000
 
 # 모델, Retrofit 리포지토리 코드 생성 (*.g.dart)
 dart run build_runner build --delete-conflicting-outputs
-
-# 다국어 코드 생성 (lib/l10n/gen, flutter run / pub get 시에도 자동 생성)
-flutter gen-l10n
 
 # 테스트 실행
 flutter test
@@ -88,11 +85,10 @@ open ios/Runner.xcworkspace
 ### 코드 구조
 ```
 lib/
-├── main.dart     # 세로 고정, 로컬 알림 초기화, ProviderScope, MaterialApp.router(테마, 다국어, OfflineBanner, Flavor 리본)
+├── main.dart     # 세로 고정, 로컬 알림 초기화, ProviderScope, MaterialApp.router(테마, 한국어 고정, OfflineBanner, Flavor 리본)
 ├── common/       # 공통 상수, Dio, 에러, 페이지네이션, 라우터, 테마, 알림, 저장소, 공통 UI
 ├── user/         # 소셜 로그인, 로그인 상태(authStateProvider)
-├── lobby/        # 로그인 후 메인 화면(하단 탭: 홈 / 검색 / 마이)
-└── l10n/         # 다국어 ARB 파일, context.l10n 확장, 생성 코드(gen/)
+└── lobby/        # 로그인 후 메인 화면(하단 탭: 홈 / 검색 / 마이)
 ```
 
 기능 폴더마다 `README.md`(common, lobby, user)가 있으니 해당 영역을 수정하기 전에 먼저 읽어 보세요. 각 기능 폴더는 `model/`, `provider/`, `repository/`(필요할 때), `view/`, `view_component/`로 나뉩니다. 화면은 `view/`의 스크린이 `view_component/ui_<screen_name>/` 아래 위젯으로 쪼개지는 구조입니다(예: `lobby/view_component/ui_lobby_screen/`).
@@ -125,7 +121,7 @@ lib/
 
 ### 에러 처리
 - `lib/common/error/app_exception.dart`의 `AppException.from(error)`로 어떤 에러든 앱 전용 예외(`NetworkException`, `RequestTimeoutException`, `BadRequestException`, `UnauthorizedException`, `ServerException`, `CancelledException` 등)로 바꿉니다.
-- 화면에서는 `showErrorSnackBar(context, e)`(`lib/common/view_component/toast/custom_snack_bar.dart`)로 종류별 공통 문구를 띄우고, 문구만 필요하면 `AppException.from(error).message(context.l10n)`을 씁니다.
+- 화면에서는 `showErrorSnackBar(context, e)`(`lib/common/view_component/toast/custom_snack_bar.dart`)로 종류별 공통 문구를 띄우고, 문구만 필요하면 `AppException.from(error).message`를 씁니다.
 - 네트워크 연결 상태는 `connectivityProvider` / `isOnlineProvider`(`lib/common/network/`)이며, 끊기면 `OfflineBanner`가 모든 화면 상단에 표시됩니다.
 - Crashlytics 등 외부 에러 수집은 아직 연동하지 않았습니다(`main.dart`의 TODO).
 
@@ -134,9 +130,10 @@ lib/
 - 새 목록 순서: 모델에 `implements IModelWithId` → 리포지토리가 `IBasePaginationRepository<T>` 구현 → `PaginationNotifier<T>` 상속 + `NotifierProvider` → 화면에서 `PaginationListView<T>(provider: ..., itemBuilder: ...)`
 - 예시는 `lib/common/dio/sample/sample_post_pagination.dart`와 Lobby 홈 탭(`lib/lobby/view/home_tab.dart`)입니다.
 
-### 테마 / 다국어
+### 테마 / 문구
 - 테마: `lib/common/theme/`의 `AppTheme.light` / `AppTheme.dark`(Material 3), 색은 ThemeExtension인 `context.colors.xxx`로 씁니다. 하드코딩한 색 대신 의미 기반 컬러를 추가하세요. 전환과 저장은 `themeModeProvider`가 합니다.
-- 다국어: 문자열은 `lib/l10n/app_ko.arb`(기준)와 `app_en.arb`에 함께 추가하고 화면에서는 `context.l10n.키이름`으로 씁니다. 화면에 보이는 문구를 하드코딩하지 마세요. 지원하지 않는 기기 언어는 영어로 표시됩니다.
+- 문구: 한국어 전용이며 화면에 한국어 문구를 직접 씁니다. 다국어(ARB, `context.l10n`)는 해외 배포가 필요한 프로젝트에서 직접 적용하므로 요청 없이 추가하지 마세요(방법은 `README.md`의 "해외 배포 시 다국어 적용").
+- `main.dart`의 `supportedLocales`는 `ko`로 고정합니다. `flutter_localizations`는 날짜 선택기 같은 Flutter 기본 UI를 한국어로 표시하는 데 필요하니 지우지 마세요.
 
 ### 환경 분리 (Flavor)
 - `lib/common/const/env.dart`의 `Flavor`(dev / staging / prod)와 `Env.flavor`, `Env.serverUrl`, `Env.isProd`를 씁니다. dev / staging에서는 우측 상단에 리본이 표시됩니다.
@@ -170,7 +167,7 @@ lib/
 - `@JsonSerializable` 모델·응답 클래스(`user_model.dart`, `login_response.dart`, `api_response.dart`, `cursor_pagination_model.dart`, `app_version_info.dart`, 샘플 모델 등)
 - `@RestApi` 리포지토리(`sample_repository.dart`, `app_version_repository.dart`, `auth_repository.dart` 등)
 
-ARB 파일을 수정하면 `flutter gen-l10n`으로 `lib/l10n/gen/`을 갱신합니다. 생성 파일은 직접 고치지 마세요.
+생성 파일은 직접 고치지 마세요.
 
 ### 템플릿으로 남겨둔 TODO
 아래는 새 프로젝트로 가져갈 때 채우는 부분입니다. 요청 없이 임의의 값으로 채우지 마세요(자세한 목록은 `README.md`의 "새 프로젝트로 가져갈 때 할 일").
@@ -193,7 +190,7 @@ ARB 파일을 수정하면 `flutter gen-l10n`으로 `lib/l10n/gen/`을 갱신합
 - `test/common/permission/permission_request_test.dart`: 권한 상태별 흐름(설명 다이얼로그, OS 요청, 설정 이동, 취소)
 - `test/user/`: 소셜 로그인 성공 / 취소 / 실패, 토큰 저장과 삭제, SDK별 취소 신호, 로그인 API 경로, 로그인 버튼
 - 프로바이더는 `ProviderContainer`/`ProviderScope`의 `overrides`(`overrideWith`, `overrideWithValue`)로 가짜 객체를 넣어 테스트합니다. 목 라이브러리는 쓰지 않습니다.
-- `context.colors`, `context.l10n`을 쓰는 위젯을 테스트할 때는 `MaterialApp`에 `theme: AppTheme.light`와 `localizationsDelegates`를 넣어야 합니다.
+- `context.colors`를 쓰는 위젯을 테스트할 때는 `MaterialApp`에 `theme: AppTheme.light`를 넣어야 합니다.
 - 변경 후에는 `flutter analyze`(이슈 0개 유지)와 `flutter test`를 실행해 확인합니다.
 
 #### 기능 개발 시 TDD

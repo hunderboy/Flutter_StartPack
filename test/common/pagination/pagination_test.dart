@@ -11,7 +11,6 @@ import 'package:flutter_start_pack/common/pagination/provider/pagination_notifie
 import 'package:flutter_start_pack/common/pagination/repository/base_pagination_repository.dart';
 import 'package:flutter_start_pack/common/pagination/view/pagination_list_view.dart';
 import 'package:flutter_start_pack/common/theme/app_theme.dart';
-import 'package:flutter_start_pack/l10n/l10n.dart';
 
 class Item implements IModelWithId {
   @override
@@ -189,8 +188,6 @@ void main() {
           container: container,
           child: MaterialApp(
             theme: AppTheme.light, // context.colors 사용
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
               body: PaginationListView<Item>(
                 provider: itemPaginationProvider,
@@ -218,16 +215,16 @@ void main() {
       repo.total = 0;
       await pump(tester);
 
-      expect(find.text('Nothing to show yet.'), findsOneWidget);
+      expect(find.text('표시할 항목이 없어요.'), findsOneWidget);
     });
 
     testWidgets('첫 페이지 실패 시 다시 시도 버튼으로 다시 불러온다', (tester) async {
       repo.fail = true;
       await pump(tester);
-      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('다시 시도'), findsOneWidget);
 
       repo.fail = false;
-      await tester.tap(find.text('Retry'));
+      await tester.tap(find.text('다시 시도'));
       await tester.pumpAndSettle();
 
       expect(find.text('item 1'), findsOneWidget);

@@ -93,6 +93,16 @@ void main() {
     expect(find.byType(SplashScreen), findsOneWidget);
   });
 
+  testWidgets('기기 언어가 영어여도 Flutter 기본 UI 는 한국어로 표시한다', (tester) async {
+    tester.platformDispatcher.localesTestValue = const [Locale('en')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+
+    await pumpApp(tester);
+
+    final context = tester.element(find.byType(SplashScreen));
+    expect(MaterialLocalizations.of(context).cancelButtonLabel, '취소');
+  });
+
   testWidgets('로그인 정보가 없으면(null) 로그인 화면으로 이동한다', (tester) async {
     await pumpApp(tester);
     await changeUser(tester, null);

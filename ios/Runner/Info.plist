@@ -9,7 +9,6 @@
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>ko</string>
-		<string>en</string>
 	</array>
 	<key>CFBundleDisplayName</key>
 	<string>$(APP_DISPLAY_NAME)</string>

@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_start_pack/common/const/data.dart';
 import 'package:flutter_start_pack/common/error/app_exception.dart';
 import 'package:flutter_start_pack/common/theme/app_theme.dart';
-import 'package:flutter_start_pack/l10n/l10n.dart';
 import 'package:flutter_start_pack/user/login_service/apple_login_service.dart';
 import 'package:flutter_start_pack/user/login_service/google_login_service.dart';
 import 'package:flutter_start_pack/user/login_service/kakao_login_service.dart';
@@ -180,9 +179,6 @@ void main() {
           container: makeContainer(type, sdkError: sdkError),
           child: MaterialApp(
             theme: AppTheme.light,
-            locale: const Locale('ko'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
             home: const SocialLoginScreen(),
           ),
         ),

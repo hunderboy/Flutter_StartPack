@@ -9,7 +9,6 @@ import 'package:flutter_start_pack/common/view/notification_test_screen.dart';
 import 'package:flutter_start_pack/common/view/permission_test_screen.dart';
 import 'package:flutter_start_pack/user/model/user_model.dart';
 import 'package:flutter_start_pack/user/provider/auth_state_provider.dart';
-import 'package:flutter_start_pack/l10n/l10n.dart';
 
 /// 마이 탭 : 로그인 유저 정보 + 로그아웃
 class MyPageTab extends ConsumerWidget {
@@ -20,10 +19,9 @@ class MyPageTab extends ConsumerWidget {
     final user = ref.watch(authStateProvider);
     final themeMode = ref.watch(themeModeProvider);
     final colors = context.colors;
-    final l10n = context.l10n;
 
     return DefaultLayout(
-      title: l10n.tabMy,
+      title: '마이',
       body: ListView(
         children: [
           if (user is UserModel)
@@ -44,14 +42,14 @@ class MyPageTab extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
             child: Row(
               children: [
-                Text(l10n.themeTitle, style: TextStyle(fontSize: 16)),
+                Text('테마', style: TextStyle(fontSize: 16)),
                 const Spacer(),
                 SegmentedButton<ThemeMode>(
                   showSelectedIcon: false,
                   segments: [
-                    ButtonSegment(value: ThemeMode.system, label: Text(l10n.themeSystem)),
-                    ButtonSegment(value: ThemeMode.light, label: Text(l10n.themeLight)),
-                    ButtonSegment(value: ThemeMode.dark, label: Text(l10n.themeDark)),
+                    ButtonSegment(value: ThemeMode.system, label: Text('시스템')),
+                    ButtonSegment(value: ThemeMode.light, label: Text('라이트')),
+                    ButtonSegment(value: ThemeMode.dark, label: Text('다크')),
                   ],
                   selected: {themeMode},
                   onSelectionChanged: (selected) =>
@@ -64,7 +62,7 @@ class MyPageTab extends ConsumerWidget {
           ListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: 20),
             leading: const Icon(Icons.notifications_outlined),
-            title: Text(l10n.notificationTestTitle),
+            title: Text('알림 테스트'),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => context.pushNamed(NotificationTestScreen.routeName),
           ),
@@ -72,7 +70,7 @@ class MyPageTab extends ConsumerWidget {
           ListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: 20),
             leading: const Icon(Icons.verified_user_outlined),
-            title: Text(l10n.permissionTestTitle),
+            title: Text('권한 테스트'),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => context.pushNamed(PermissionTestScreen.routeName),
           ),
@@ -80,7 +78,7 @@ class MyPageTab extends ConsumerWidget {
           ListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: 20),
             leading: Icon(Icons.logout_rounded, color: colors.danger),
-            title: Text(l10n.myLogout, style: TextStyle(color: colors.danger)),
+            title: Text('로그아웃', style: TextStyle(color: colors.danger)),
             // 상태만 null 로 변경하면 RouterGuardProvider 가 로그인 화면으로 이동시킨다.
             onTap: () => ref.read(authStateProvider.notifier).logout(),
           ),

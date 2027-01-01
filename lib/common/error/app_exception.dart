@@ -3,8 +3,6 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 
-import 'package:flutter_start_pack/l10n/l10n.dart';
-
 /// 앱 전용 예외
 ///
 /// Repository / Provider 에서 발생한 에러(DioException, SocketException 등)를
@@ -12,7 +10,7 @@ import 'package:flutter_start_pack/l10n/l10n.dart';
 ///
 ///   try { ... } catch (e) {
 ///     showErrorSnackBar(context, e);                    // 스낵바로 보여주기
-///     final msg = AppException.from(e).message(l10n);   // 문구만 필요할 때
+///     final msg = AppException.from(e).message;         // 문구만 필요할 때
 ///   }
 sealed class AppException implements Exception {
   /// 서버가 내려준 에러 메세지 (응답 body 의 message). 없으면 null
@@ -78,15 +76,15 @@ sealed class AppException implements Exception {
 
   /// 화면에 보여줄 문구
   /// 서버 메세지를 그대로 보여줘도 되는 경우(400대 요청 오류)만 serverMessage 를 우선 사용한다.
-  String message(AppLocalizations l10n) => switch (this) {
-    NetworkException() => l10n.errorNetwork,
-    RequestTimeoutException() => l10n.errorTimeout,
-    BadRequestException() => serverMessage ?? l10n.errorBadRequest,
-    UnauthorizedException() => l10n.errorUnauthorized,
-    ForbiddenException() => serverMessage ?? l10n.errorForbidden,
-    NotFoundException() => serverMessage ?? l10n.errorNotFound,
-    ServerException() => l10n.errorServer,
-    CancelledException() || UnknownException() => l10n.errorUnknown,
+  String get message => switch (this) {
+    NetworkException() => '인터넷 연결을 확인해 주세요.',
+    RequestTimeoutException() => '응답이 늦어지고 있어요. 잠시 후 다시 시도해 주세요.',
+    BadRequestException() => serverMessage ?? '요청을 처리할 수 없어요.',
+    UnauthorizedException() => '로그인이 만료됐어요. 다시 로그인해 주세요.',
+    ForbiddenException() => serverMessage ?? '접근 권한이 없어요.',
+    NotFoundException() => serverMessage ?? '요청한 정보를 찾을 수 없어요.',
+    ServerException() => '서버에 문제가 생겼어요. 잠시 후 다시 시도해 주세요.',
+    CancelledException() || UnknownException() => '알 수 없는 오류가 발생했어요.',
   };
 
   @override

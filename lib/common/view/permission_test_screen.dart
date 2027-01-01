@@ -7,7 +7,6 @@ import 'package:flutter_start_pack/common/permission/app_permission.dart';
 import 'package:flutter_start_pack/common/permission/permission_request.dart';
 import 'package:flutter_start_pack/common/permission/permission_service.dart';
 import 'package:flutter_start_pack/common/theme/app_colors.dart';
-import 'package:flutter_start_pack/l10n/l10n.dart';
 
 /// 권한 테스트 화면 (마이 탭 → 권한 테스트)
 /// 각 권한의 현재 상태를 보여주고, 누르면 requestAppPermission 흐름을 실행한다.
@@ -53,36 +52,34 @@ class _PermissionTestScreenState extends ConsumerState<PermissionTestScreen> wit
   }
 
   Future<void> _request(AppPermission appPermission) async {
-    final l10n = context.l10n;
     await requestAppPermission(
       context,
       ref,
       appPermission,
-      rationale: l10n.permissionTestRationale(appPermission.label(l10n)),
+      rationale: '권한 요청 흐름을 확인하기 위해 ${appPermission.label} 권한을 요청해요.',
     );
     await _loadStatuses();
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final colors = context.colors;
 
     return DefaultLayout(
-      title: l10n.permissionTestTitle,
+      title: '권한 테스트',
       body: ListView(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-            child: Text(l10n.permissionTestDescription, style: TextStyle(color: colors.textSecondary)),
+            child: Text('항목을 누르면 공통 권한 요청 흐름(설명 → OS 팝업 → 설정 안내)이 실행돼요.', style: TextStyle(color: colors.textSecondary)),
           ),
           for (final appPermission in AppPermission.values) ...[
             ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 20),
               leading: Icon(appPermission.icon),
-              title: Text(appPermission.label(l10n)),
+              title: Text(appPermission.label),
               trailing: Text(
-                _statusLabel(l10n, _statuses[appPermission]),
+                _statusLabel(_statuses[appPermission]),
                 style: TextStyle(
                   color: _statuses[appPermission]?.isGranted == true ? colors.navSelected : colors.textTertiary,
                 ),
@@ -96,13 +93,13 @@ class _PermissionTestScreenState extends ConsumerState<PermissionTestScreen> wit
     );
   }
 
-  String _statusLabel(AppLocalizations l10n, PermissionStatus? status) => switch (status) {
+  String _statusLabel(PermissionStatus? status) => switch (status) {
     null => '',
-    PermissionStatus.granted => l10n.permissionStatusGranted,
-    PermissionStatus.denied => l10n.permissionStatusDenied,
-    PermissionStatus.permanentlyDenied => l10n.permissionStatusPermanentlyDenied,
-    PermissionStatus.restricted => l10n.permissionStatusRestricted,
-    PermissionStatus.limited => l10n.permissionStatusLimited,
-    PermissionStatus.provisional => l10n.permissionStatusProvisional,
+    PermissionStatus.granted => '허용됨',
+    PermissionStatus.denied => '허용 안 됨',
+    PermissionStatus.permanentlyDenied => '설정에서 꺼짐',
+    PermissionStatus.restricted => '기기에서 제한됨',
+    PermissionStatus.limited => '일부 허용',
+    PermissionStatus.provisional => '임시 허용',
   };
 }

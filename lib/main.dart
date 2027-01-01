@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flutter_start_pack/common/const/env.dart';
@@ -9,7 +10,6 @@ import 'package:flutter_start_pack/common/provider/route/go_router.dart';
 import 'package:flutter_start_pack/common/theme/app_theme.dart';
 import 'package:flutter_start_pack/common/theme/theme_mode_provider.dart';
 import 'package:flutter_start_pack/common/view_component/offline_banner.dart';
-import 'package:flutter_start_pack/l10n/l10n.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized(); // Flutter 엔진과 위젯 바인딩을 먼저 초기화
@@ -67,9 +67,9 @@ class App extends ConsumerWidget {
         );
       },
 
-      /// 다국어 : 기기 언어(ko / en)를 따르고, 지원하지 않는 언어면 supportedLocales 의 첫 번째(en)로 표시
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+      /// 한국어 전용 : 날짜 선택기, 복사 / 붙여넣기 메뉴 등 Flutter 기본 UI 도 기기 언어와 상관없이 한국어로 표시
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      supportedLocales: const [Locale('ko')],
     );
   }
 }

@@ -65,7 +65,7 @@ try {
 }
 
 // 문구만 필요할 때 (예 : AsyncValue.error 화면)
-Text(AppException.from(error).message(context.l10n));
+Text(AppException.from(error).message);
 ```
 
 - 네트워크 끊김 : `connectivity_plus` 로 감지해 `OfflineBanner` 가 상단에 표시됩니다. (Wi-Fi 는 연결됐지만 인터넷이 안 되는 경우는 API 실패 시 `NetworkException` 으로 처리)

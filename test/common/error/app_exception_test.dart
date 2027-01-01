@@ -4,7 +4,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flutter_start_pack/common/error/app_exception.dart';
-import 'package:flutter_start_pack/l10n/gen/app_localizations_ko.dart';
 
 DioException _badResponse(int status, [Object? data]) {
   final options = RequestOptions(path: '/test');
@@ -19,8 +18,6 @@ DioException _dioOf(DioExceptionType type, [Object? error]) =>
     DioException(requestOptions: RequestOptions(path: '/test'), type: type, error: error);
 
 void main() {
-  final l10n = AppLocalizationsKo();
-
   group('AppException.from : DioException 변환', () {
     test('타임아웃 → RequestTimeoutException', () {
       expect(AppException.from(_dioOf(DioExceptionType.connectionTimeout)), isA<RequestTimeoutException>());
@@ -63,20 +60,20 @@ void main() {
     test('400대 요청 오류는 서버 메세지를 우선 보여준다', () {
       final e = AppException.from(_badResponse(409, {'message': '이미 사용 중인 닉네임입니다.'}));
       expect(e.serverMessage, '이미 사용 중인 닉네임입니다.');
-      expect(e.message(l10n), '이미 사용 중인 닉네임입니다.');
+      expect(e.message, '이미 사용 중인 닉네임입니다.');
     });
 
     test('서버 메세지가 없으면 공통 문구를 보여준다', () {
-      expect(AppException.from(_badResponse(400)).message(l10n), l10n.errorBadRequest);
+      expect(AppException.from(_badResponse(400)).message, '요청을 처리할 수 없어요.');
     });
 
     test('500대 오류는 서버 메세지가 있어도 공통 문구를 보여준다', () {
       final e = AppException.from(_badResponse(500, {'message': 'NullPointerException at ...'}));
-      expect(e.message(l10n), l10n.errorServer);
+      expect(e.message, '서버에 문제가 생겼어요. 잠시 후 다시 시도해 주세요.');
     });
 
     test('네트워크 오류 문구', () {
-      expect(const NetworkException().message(l10n), l10n.errorNetwork);
+      expect(const NetworkException().message, '인터넷 연결을 확인해 주세요.');
     });
   });
 }

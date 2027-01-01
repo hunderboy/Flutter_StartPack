@@ -7,7 +7,6 @@ import 'package:flutter_start_pack/common/pagination/model/model_with_id.dart';
 import 'package:flutter_start_pack/common/pagination/provider/pagination_notifier.dart';
 import 'package:flutter_start_pack/common/theme/app_colors.dart';
 import 'package:flutter_start_pack/common/view_component/toast/custom_snack_bar.dart';
-import 'package:flutter_start_pack/l10n/l10n.dart';
 
 /// 무한스크롤 리스트 (PaginationNotifier 와 함께 사용)
 ///
@@ -119,7 +118,7 @@ class _PaginationListViewState<T extends IModelWithId> extends ConsumerState<Pag
                 const SizedBox(height: 120),
                 widget.emptyBuilder?.call(context) ??
                     Center(
-                      child: Text(context.l10n.paginationEmpty, style: TextStyle(color: context.colors.textTertiary)),
+                      child: Text('표시할 항목이 없어요.', style: TextStyle(color: context.colors.textTertiary)),
                     ),
               ],
             )
@@ -145,8 +144,8 @@ class _PaginationListViewState<T extends IModelWithId> extends ConsumerState<Pag
         padding: const EdgeInsets.symmetric(vertical: 16),
         child: Column(
           children: [
-            Text(context.l10n.paginationFetchMoreFailed, style: TextStyle(color: context.colors.textTertiary)),
-            TextButton(onPressed: _notifier.fetchMore, child: Text(context.l10n.commonRetry)),
+            Text('더 불러오지 못했어요.', style: TextStyle(color: context.colors.textTertiary)),
+            TextButton(onPressed: _notifier.fetchMore, child: Text('다시 시도')),
           ],
         ),
       );
@@ -172,7 +171,6 @@ class _ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
 
     return Center(
       child: Padding(
@@ -182,14 +180,14 @@ class _ErrorView extends StatelessWidget {
           children: [
             Icon(Icons.wifi_off_rounded, size: 48, color: context.colors.iconSubtle),
             const SizedBox(height: 12),
-            Text(l10n.homeLoadFailed),
+            Text('데이터를 불러오지 못했습니다.'),
             const SizedBox(height: 4),
             Text(
-              AppException.from(error).message(l10n),
+              AppException.from(error).message,
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 13, color: context.colors.textTertiary),
             ),
-            TextButton(onPressed: onRetry, child: Text(l10n.commonRetry)),
+            TextButton(onPressed: onRetry, child: Text('다시 시도')),
           ],
         ),
       ),

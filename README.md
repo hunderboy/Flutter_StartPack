@@ -17,7 +17,6 @@
 | 알림 | flutter_local_notifications | 즉시 / 예약 알림, 알림 탭 시 payload 경로로 이동 |
 | 환경 분리 | Flavor (dev / staging / prod) | 환경별 앱 이름, 번들 ID, 서버 주소 분리 (한 기기에 동시 설치 가능) |
 | 에러 처리 | AppException + connectivity_plus | 에러 종류별 공통 문구, 네트워크 끊김 배너 |
-| 다국어 | flutter_localizations + intl (ARB) | 한국어 / 영어, `context.l10n.xxx` |
 | 페이지네이션 | PaginationNotifier + PaginationListView | 커서 기반 무한스크롤, 새로고침, 다음 페이지 실패 시 다시 시도 |
 | 아이콘 / 스플래시 | flutter_launcher_icons + flutter_native_splash | 앱 아이콘, Flutter 엔진이 뜨기 전 네이티브 스플래시 |
 | 업데이트 체크 | package_info_plus + url_launcher | 앱 시작 시 최소 / 최신 버전과 비교해 강제 / 권장 업데이트 안내 |
@@ -69,17 +68,17 @@ flutter build ipa --flavor prod
     - Podfile 의 `project 'Runner', {...}` 에 Configuration 이 모두 등록되어 있어야 합니다.
 - Xcode 에서 직접 실행할 때도 `Runner` 대신 `dev` / `staging` / `prod` scheme 을 선택합니다.
 
-### 다국어 (i18n)
+### 해외 배포 시 다국어 적용
 
-- 문자열은 `lib/l10n/app_ko.arb`(기준) 와 `lib/l10n/app_en.arb` 에 추가하고, 화면에서는 `context.l10n.키이름` 으로 사용합니다.
-- ARB 를 수정하면 `flutter run` / `flutter pub get` 시 `lib/l10n/gen/` 이 자동 생성됩니다. 바로 생성하려면 아래 명령을 실행합니다.
+이 템플릿은 한국어 전용이라 문구를 화면에 직접 씁니다. 해외 배포가 필요해지면 아래 순서로 적용합니다.
 
-```bash
-flutter gen-l10n
-```
+1. `pubspec.yaml` 에 `intl: any` 와 `flutter:` 아래 `generate: true` 를 추가합니다. (`flutter_localizations` 는 이미 있습니다)
+2. 루트에 `l10n.yaml` 을 만들고 `arb-dir`, `template-arb-file`, `output-localization-file` 을 설정합니다.
+3. 화면의 한국어 문구를 `app_ko.arb`, `app_en.arb` 로 옮기고 `flutter gen-l10n` 을 실행합니다. `AppException.message`, `AppPermission.label` 의 문구도 함께 옮깁니다.
+4. `main.dart` 의 `localizationsDelegates`, `supportedLocales` 를 `AppLocalizations` 의 값으로 바꿉니다.
+5. iOS `Info.plist` 의 `CFBundleLocalizations` 에 언어 코드를 추가합니다.
 
-- 기기 언어가 한국어 / 영어가 아니면 영어로 표시됩니다.
-- 새 언어 추가 : `app_ja.arb` 처럼 파일을 추가하고, iOS `Info.plist` 의 `CFBundleLocalizations` 에도 언어 코드를 추가합니다.
+자세한 내용은 [Flutter 공식 문서](https://docs.flutter.dev/ui/internationalization)를 참고하세요.
 
 ### 앱 아이콘 / 네이티브 스플래시
 
@@ -216,8 +215,7 @@ lib/
 ├── main.dart     # 앱 진입점 (세로 고정, 알림 초기화, ProviderScope)
 ├── common/       # 공통 : 상수, dio, 라우팅, 테마, 알림, 공통 UI   → lib/common/README.md
 ├── user/         # 소셜 로그인, 로그인 상태(authStateProvider)          → lib/user/README.md
-├── lobby/        # 로그인 후 메인 화면 (탭 : 홈 / 검색 / 마이)       → lib/lobby/README.md
-└── l10n/         # 다국어 ARB 파일 + 생성 코드(gen/)
+└── lobby/        # 로그인 후 메인 화면 (탭 : 홈 / 검색 / 마이)       → lib/lobby/README.md
 ```
 
 각 도메인 폴더 안은 아래 규칙을 따릅니다.
@@ -317,7 +315,7 @@ dart run flutter_native_splash:create
 
 - [ ] 샘플 삭제 : `common/dio/sample/`, 알림 / 권한 테스트 화면과 연결된 라우트, `data.dart` 의 `sampleServerIP`
   - `test/common/route/router_guard_test.dart` 가 샘플을 사용하므로 테스트도 함께 수정
-- [ ] `lib/l10n/*.arb` 의 문구 변경 후 `flutter gen-l10n`
+- [ ] 로그인 화면 등 화면에 직접 쓴 문구를 앱에 맞게 변경
 - [ ] `pubspec.yaml` 의 `version` 설정
 - [ ] 앱스토어 등록 후 `lib/common/const/data.dart` 의 `appStoreId` 변경
 - [ ] `flutter test` 통과 확인 후 첫 커밋
