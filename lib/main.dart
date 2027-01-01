@@ -23,8 +23,7 @@ void main() async {
   /// 로컬 알림 초기화 (권한 요청은 필요한 화면에서 requestPermission() 호출)
   await LocalNotificationService.instance.init();
 
-  // TODO: 소셜 로그인 SDK / Firebase 등 초기화는 이곳에서 진행
-  // KakaoSdk.init(nativeAppKey: '...');
+  // TODO: Firebase 등 초기화는 이곳에서 진행 (소셜 로그인 SDK 는 로그인할 때 각 LoginService 가 초기화)
   // await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   runApp(

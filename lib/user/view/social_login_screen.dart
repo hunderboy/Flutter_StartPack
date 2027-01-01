@@ -32,14 +32,6 @@ class SocialLoginScreen extends ConsumerWidget {
       }
     });
 
-    /// 아직 연동되지 않은 소셜 로그인 처리
-    Future<void> notReady(String name, Future<bool> Function() login) async {
-      final success = await login();
-      if (!success && context.mounted) {
-        showCustomSnackBar(context, l10n.loginNotReady(name));
-      }
-    }
-
     final colors = context.colors;
 
     return Scaffold(
@@ -93,7 +85,7 @@ class SocialLoginScreen extends ConsumerWidget {
                 backgroundColor: AppColor.Google_White,
                 textColor: AppColor.Grey_100,
                 borderColor: colors.divider,
-                onPressed: () => notifier.googleLogin(),
+                onPressed: () => notifier.socialLogin(SocialLoginType.google),
               ),
 
               /// 애플 : 다크 테마에서는 검은 배경과 구분되도록 테두리 추가
@@ -105,7 +97,7 @@ class SocialLoginScreen extends ConsumerWidget {
                 textColor: Colors.white,
                 logoColor: Colors.white,
                 borderColor: context.isDarkMode ? AppColor.Grey_80 : null,
-                onPressed: () => notReady(l10n.loginProviderApple, notifier.appleLogin),
+                onPressed: () => notifier.socialLogin(SocialLoginType.apple),
               ),
 
               /// 카카오
@@ -115,7 +107,7 @@ class SocialLoginScreen extends ConsumerWidget {
                 logoAssetPath: 'asset/svg/logo/logo_kakao.svg',
                 backgroundColor: AppColor.Kakao_Yellow,
                 textColor: AppColor.Grey_100,
-                onPressed: () => notReady(l10n.loginProviderKakao, notifier.kakaoLogin),
+                onPressed: () => notifier.socialLogin(SocialLoginType.kakao),
               ),
 
               /// 네이버
@@ -125,7 +117,7 @@ class SocialLoginScreen extends ConsumerWidget {
                 logoAssetPath: 'asset/svg/logo/logo_naver.svg',
                 backgroundColor: AppColor.Naver_Green,
                 textColor: Colors.white,
-                onPressed: () => notReady(l10n.loginProviderNaver, notifier.naverLogin),
+                onPressed: () => notifier.socialLogin(SocialLoginType.naver),
               ),
 
               const SizedBox(height: 24),

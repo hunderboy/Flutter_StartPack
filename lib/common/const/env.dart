@@ -28,6 +28,11 @@ abstract final class Env {
 
   static bool get isProd => flavor == Flavor.prod;
 
+  /// 가짜 로그인 사용 여부 : 소셜 로그인 키와 서버 없이 로그인 후 화면을 개발할 때 쓴다.
+  /// 실수로 배포되지 않도록 prod 에서는 항상 꺼진다.
+  ///   실제 로그인 확인 : flutter run --dart-define=FAKE_LOGIN=false
+  static bool get useFakeLogin => !isProd && const bool.fromEnvironment('FAKE_LOGIN', defaultValue: true);
+
   /// 서버 주소
   /// --dart-define=SERVER_URL=... 을 주면 Flavor 설정보다 우선한다. (로컬 서버 테스트 등)
   static String get serverUrl {

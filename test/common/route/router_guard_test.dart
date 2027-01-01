@@ -124,7 +124,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [authStateProvider.overrideWith(() => authNotifier)],
     );
-    final login = container.read(authStateProvider.notifier).googleLogin();
+    final login = container.read(authStateProvider.notifier).socialLogin(SocialLoginType.google);
     container.dispose();
 
     await tester.pump(const Duration(seconds: 1));

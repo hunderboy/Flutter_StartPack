@@ -29,6 +29,42 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<!-- 소셜 로그인 (TODO: 각 개발자 콘솔에서 발급받은 값으로 변경) -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<!-- 구글 : GIDClientID 를 거꾸로 쓴 값 (REVERSED_CLIENT_ID) -->
+				<string>com.googleusercontent.apps.000000000000-example</string>
+				<!-- 카카오 : kakao{네이티브 앱 키} (data.dart 의 kakaoNativeAppKey 와 같은 키) -->
+				<string>kakao00000000000000000000000000000000</string>
+				<!-- 네이버 : NidUrlScheme 과 같은 값 -->
+				<string>flutterstartpacknaver</string>
+			</array>
+		</dict>
+	</array>
+	<!-- 구글 : iOS 유형의 클라이언트 ID -->
+	<key>GIDClientID</key>
+	<string>000000000000-example.apps.googleusercontent.com</string>
+	<!-- 네이버 : NidUrlScheme 은 네이버 개발자 센터에 등록한 URL Scheme -->
+	<key>NidUrlScheme</key>
+	<string>flutterstartpacknaver</string>
+	<key>NidClientID</key>
+	<string>NAVER_CLIENT_ID</string>
+	<key>NidClientSecret</key>
+	<string>NAVER_CLIENT_SECRET</string>
+	<key>NidAppName</key>
+	<string>$(APP_DISPLAY_NAME)</string>
+	<!-- 카카오톡 / 네이버 앱 설치 여부 확인과 실행 -->
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>kakaokompassauth</string>
+		<string>naversearchapp</string>
+		<string>naversearchthirdlogin</string>
+	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<!-- 권한 사용 이유 (TODO: 앱에 맞는 문구로 수정, 쓰지 않는 권한은 삭제. 문구가 없으면 권한 요청 시 앱이 종료된다) -->

@@ -16,7 +16,7 @@
 ## 프로젝트 개요
 Flutter Start Pack은 새 Flutter 앱을 시작할 때 매번 만드는 기본 구조를 미리 갖춰둔 스타트 팩입니다(패키지 이름 `flutter_start_pack`, 버전은 `pubspec.yaml`의 `version` 참고). 특정 서비스 앱이 아니라 템플릿이므로, 새 기능은 다른 프로젝트에서도 그대로 쓸 수 있게 범용으로 만듭니다.
 
-- 로그인 흐름: 구글 / 애플 / 카카오 / 네이버 버튼과 상태 전환(현재 구글만 Fake 로그인, 실제 SDK 연동은 TODO)
+- 로그인 흐름: 구글 / 애플 / 카카오 / 네이버 SDK 로그인과 상태 전환(키와 서버를 연결하기 전에는 Fake 로그인)
 - 로그인 상태에 따른 Splash → Login → Lobby 자동 화면 전환(RouterGuard)
 - Dio + Retrofit 네트워크, 토큰 자동 주입, 401 시 토큰 재발급 후 재전송(동시 요청 대응)
 - 공통 에러 처리(`AppException`)와 네트워크 끊김 배너(connectivity_plus)
@@ -102,6 +102,9 @@ lib/
 - 인증 상태는 `lib/user/provider/auth_state_provider.dart`의 `authStateProvider`(`NotifierProvider<AuthStateNotifier, UserModelBase?>`)에서 관리합니다.
   - `null`: 로그아웃, `UserModelLoading`: Splash 또는 로그인 처리 중, `UserModelError`: 실패, `UserModel`: 로그인 완료
   - `UserModelBase`는 sealed class입니다. 새 상태 모델도 sealed class + switch 패턴을 사용합니다.
+- 소셜 로그인은 `socialLogin(SocialLoginType)` 하나로 처리합니다. SDK 호출과 취소 신호 처리는 `lib/user/login_service/`의 `SocialLoginService` 구현체가 맡고, 취소는 `CancelledException`, 그 밖의 오류는 SDK 예외를 그대로 던집니다.
+- `flutter_naver_login` 2.2.0이 Built-in Kotlin을 지원하지 않아 `android/gradle.properties`의 `android.builtInKotlin`을 `false`로 둡니다. 지원 버전이 나오기 전에는 `true`로 바꾸지 마세요.
+- `Env.useFakeLogin`(기본 켜짐, prod는 항상 꺼짐)이면 가짜 SDK와 서버를 씁니다. 실제 로그인은 `--dart-define=FAKE_LOGIN=false`로 확인합니다. 키와 네이티브 설정 위치는 `README.md`의 "소셜 로그인"을 참고합니다.
 
 ### 라우팅
 - `lib/common/provider/route/go_router.dart`: `routerProvider`(GoRouter, 시작 경로 `/splash`)
@@ -152,6 +155,7 @@ lib/
 - 흐름: 허용됨 → true / 아직 안 물어봄 → (설명 다이얼로그) → OS 팝업 / 설정에서 꺼짐 → 설정 이동 다이얼로그, false / 기기 제한 → false. OS 팝업 요청 결과가 permanentlyDenied여도 설정 이동 다이얼로그를 띄웁니다(Android "다시 묻지 않음" 대응).
 - 권한을 추가하거나 지울 때는 `AppPermission`, `AndroidManifest.xml`의 `<uses-permission>`, `Info.plist`의 `NS...UsageDescription`, `ios/Podfile`의 `PERMISSION_XXX=1`을 함께 맞춥니다. 하나라도 빠지면 iOS에서 항상 거부되거나 앱이 종료됩니다.
 - `permission_handler`는 12.x로 고정했습니다. 13.x는 compileSdk 37이 필요하며 현재 프로젝트는 Flutter 기본 compileSdk 36을 사용합니다. 요청 없이 올리지 마세요.
+- iOS 플러그인은 CocoaPods로 연결합니다(`pubspec.yaml`의 `enable-swift-package-manager: false`). SPM으로 바꾸면 Podfile의 `PERMISSION_XXX`가 무시되고 Xcode에서 직접 실행할 때 권한이 모두 거부되므로 요청 없이 켜지 마세요.
 - 테스트에서는 `permissionServiceProvider`를 가짜 `PermissionService`로 바꿉니다. 확인용 화면은 마이 탭 → 권한 테스트(`PermissionTestScreen`)입니다.
 
 ### 로컬 알림
@@ -163,8 +167,8 @@ lib/
 ### 코드 생성
 다음 항목을 수정하면 build_runner를 실행해 생성 코드(`*.g.dart`)를 갱신하세요.
 
-- `@JsonSerializable` 모델·응답 클래스(`user_model.dart`, `api_response.dart`, `cursor_pagination_model.dart`, `app_version_info.dart`, 샘플 모델 등)
-- `@RestApi` 리포지토리(`sample_repository.dart`, `app_version_repository.dart` 등)
+- `@JsonSerializable` 모델·응답 클래스(`user_model.dart`, `login_response.dart`, `api_response.dart`, `cursor_pagination_model.dart`, `app_version_info.dart`, 샘플 모델 등)
+- `@RestApi` 리포지토리(`sample_repository.dart`, `app_version_repository.dart`, `auth_repository.dart` 등)
 
 ARB 파일을 수정하면 `flutter gen-l10n`으로 `lib/l10n/gen/`을 갱신합니다. 생성 파일은 직접 고치지 마세요.
 
@@ -174,8 +178,9 @@ ARB 파일을 수정하면 `flutter gen-l10n`으로 `lib/l10n/gen/`을 갱신합
 - `env.dart`의 Flavor별 서버 주소(현재 `example.com`)
 - `dio.dart`의 토큰 재발급 경로(`refreshPath`)와 응답 파싱
 - `app_exception.dart`의 서버 에러 메세지 파싱(`_parseServerMessage`)
-- `auth_state_provider.dart`의 자동 로그인(`getMe`)과 소셜 로그인 SDK 연동
-- `main.dart`의 소셜 로그인 SDK / Firebase 초기화
+- `auth_state_provider.dart`의 자동 로그인(`getMe`)
+- 소셜 로그인 키(`data.dart`, `android/app/build.gradle.kts`, `Info.plist`)와 `auth_repository.dart`의 로그인 / 내정보 API 경로, 응답 형식
+- `main.dart`의 Firebase 초기화
 - `app_version_repository.dart`의 버전 API 경로와 응답 형식, `data.dart`의 `appStoreId`
 - 쓰지 않는 권한 삭제와 `Info.plist`의 권한 사용 이유 문구(현재 예시 문구)
 
@@ -186,6 +191,7 @@ ARB 파일을 수정하면 `flutter gen-l10n`으로 `lib/l10n/gen/`을 갱신합
 - `test/common/pagination/pagination_test.dart`: 커서로 다음 페이지 이어 붙이기, 중복 요청 방지, 실패 / 새로고침, 무한스크롤 위젯
 - `test/common/app_update/`: 버전 비교, 강제 / 권장 / 없음 판단, "나중에" 저장, 확인 실패 시 진행
 - `test/common/permission/permission_request_test.dart`: 권한 상태별 흐름(설명 다이얼로그, OS 요청, 설정 이동, 취소)
+- `test/user/`: 소셜 로그인 성공 / 취소 / 실패, 토큰 저장과 삭제, SDK별 취소 신호, 로그인 API 경로, 로그인 버튼
 - 프로바이더는 `ProviderContainer`/`ProviderScope`의 `overrides`(`overrideWith`, `overrideWithValue`)로 가짜 객체를 넣어 테스트합니다. 목 라이브러리는 쓰지 않습니다.
 - `context.colors`, `context.l10n`을 쓰는 위젯을 테스트할 때는 `MaterialApp`에 `theme: AppTheme.light`와 `localizationsDelegates`를 넣어야 합니다.
 - 변경 후에는 `flutter analyze`(이슈 0개 유지)와 `flutter test`를 실행해 확인합니다.

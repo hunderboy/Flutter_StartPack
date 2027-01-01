@@ -48,11 +48,11 @@ dependencies:
   url_launcher: ^6.3.3
   permission_handler: ^12.0.1   # 13.x 는 AGP 9 / compileSdk 37 이 필요해서 고정 (README 참고)
 
-  # TODO: 소셜 로그인 실제 연동 시 추가 (각 SDK 별 네이티브 설정 필요)
-  # google_sign_in:
-  # sign_in_with_apple:
-  # kakao_flutter_sdk_user:
-  # flutter_naver_login:
+  # 소셜 로그인 (SDK 별 키 / 네이티브 설정은 README 참고)
+  google_sign_in: ^7.2.0
+  sign_in_with_apple: ^8.2.0
+  kakao_flutter_sdk_user: ^2.1.0
+  flutter_naver_login: ^2.2.0
 
 dev_dependencies:
   flutter_test:
@@ -73,6 +73,11 @@ flutter:
 
   # --flavor 없이 flutter run 하면 dev 로 실행 (dev / staging / prod)
   default-flavor: dev
+
+  # iOS 플러그인은 CocoaPods 로 연결한다. Swift Package Manager 로 바꾸면 Podfile 의 PERMISSION_XXX 설정이
+  # 무시되고, Xcode 에서 직접 실행할 때 모든 권한이 거부된다. (permission_handler_apple 제약)
+  config:
+    enable-swift-package-manager: false
 
   assets:
     - asset/svg/logo/

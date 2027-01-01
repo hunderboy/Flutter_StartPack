@@ -27,11 +27,7 @@
   "loginWithApple": "Continue with Apple",
   "loginWithKakao": "Continue with Kakao",
   "loginWithNaver": "Continue with Naver",
-  "loginProviderApple": "Apple",
-  "loginProviderKakao": "Kakao",
-  "loginProviderNaver": "Naver",
   "loginFailed": "Login failed.",
-  "loginNotReady": "{provider} login is coming soon.",
 
   "notificationTestTitle": "Notification test",
   "notificationPermissionDenied": "Notifications are turned off. Please allow them in Settings.",

@@ -25,6 +25,12 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // 소셜 로그인 키 (AndroidManifest.xml 에서 사용)
+        // TODO: 각 개발자 콘솔에서 발급받은 값으로 변경 (카카오 키는 lib/common/const/data.dart 의 kakaoNativeAppKey 와 같은 값)
+        manifestPlaceholders["kakaoNativeAppKey"] = "00000000000000000000000000000000"
+        resValue("string", "naver_client_id", "NAVER_CLIENT_ID")
+        resValue("string", "naver_client_secret", "NAVER_CLIENT_SECRET")
     }
 
     buildFeatures {

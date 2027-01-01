@@ -29,5 +29,12 @@ const sampleServerIP = 'https://jsonplaceholder.typicode.com';
 /// TODO: 앱스토어 등록 후 실제 ID 로 변경
 const appStoreId = '0000000000';
 
+/// 소셜 로그인 키 (네이티브에도 같은 값이 필요한 항목은 README 의 "소셜 로그인" 참고)
+/// TODO: 각 개발자 콘솔에서 발급받은 값으로 변경
+const googleServerClientId = '000000000000-example.apps.googleusercontent.com'; // 웹 애플리케이션 유형의 클라이언트 ID
+const kakaoNativeAppKey = '00000000000000000000000000000000';
+const appleServiceId = 'com.example.flutterStartPack.service'; // Android 의 애플 로그인용 Services ID
+const appleRedirectPath = '/auth/apple/callback'; // Android 의 애플 로그인 결과를 앱으로 돌려보내는 서버 경로
+
 /// Splash 화면 노출 시간
 const splashDuration = Duration(seconds: 3);

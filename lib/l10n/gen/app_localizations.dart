@@ -218,35 +218,11 @@ abstract class AppLocalizations {
   /// **'네이버로 시작하기'**
   String get loginWithNaver;
 
-  /// No description provided for @loginProviderApple.
-  ///
-  /// In ko, this message translates to:
-  /// **'Apple'**
-  String get loginProviderApple;
-
-  /// No description provided for @loginProviderKakao.
-  ///
-  /// In ko, this message translates to:
-  /// **'카카오'**
-  String get loginProviderKakao;
-
-  /// No description provided for @loginProviderNaver.
-  ///
-  /// In ko, this message translates to:
-  /// **'네이버'**
-  String get loginProviderNaver;
-
   /// No description provided for @loginFailed.
   ///
   /// In ko, this message translates to:
   /// **'로그인에 실패했습니다.'**
   String get loginFailed;
-
-  /// No description provided for @loginNotReady.
-  ///
-  /// In ko, this message translates to:
-  /// **'{provider} 로그인은 준비 중입니다.'**
-  String loginNotReady(String provider);
 
   /// No description provided for @notificationTestTitle.
   ///

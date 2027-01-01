@@ -69,21 +69,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginWithNaver => 'Continue with Naver';
 
   @override
-  String get loginProviderApple => 'Apple';
-
-  @override
-  String get loginProviderKakao => 'Kakao';
-
-  @override
-  String get loginProviderNaver => 'Naver';
-
-  @override
   String get loginFailed => 'Login failed.';
-
-  @override
-  String loginNotReady(String provider) {
-    return '$provider login is coming soon.';
-  }
 
   @override
   String get notificationTestTitle => 'Notification test';

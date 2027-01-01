@@ -69,21 +69,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get loginWithNaver => '네이버로 시작하기';
 
   @override
-  String get loginProviderApple => 'Apple';
-
-  @override
-  String get loginProviderKakao => '카카오';
-
-  @override
-  String get loginProviderNaver => '네이버';
-
-  @override
   String get loginFailed => '로그인에 실패했습니다.';
-
-  @override
-  String loginNotReady(String provider) {
-    return '$provider 로그인은 준비 중입니다.';
-  }
 
   @override
   String get notificationTestTitle => '알림 테스트';

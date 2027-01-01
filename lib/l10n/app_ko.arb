@@ -27,16 +27,7 @@
   "loginWithApple": "Apple로 시작하기",
   "loginWithKakao": "카카오로 시작하기",
   "loginWithNaver": "네이버로 시작하기",
-  "loginProviderApple": "Apple",
-  "loginProviderKakao": "카카오",
-  "loginProviderNaver": "네이버",
   "loginFailed": "로그인에 실패했습니다.",
-  "loginNotReady": "{provider} 로그인은 준비 중입니다.",
-  "@loginNotReady": {
-    "placeholders": {
-      "provider": { "type": "String", "example": "카카오" }
-    }
-  },
 
   "notificationTestTitle": "알림 테스트",
   "notificationPermissionDenied": "알림 권한이 꺼져 있어요. 설정에서 허용해 주세요.",
